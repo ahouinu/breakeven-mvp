@@ -6,10 +6,16 @@ from pathlib import Path
 import pytest
 
 from cost_pipeline.contract import EvalRecord, Rejected
-from cost_pipeline.epoch import ROW_FIELDS, USAGE_FIELDS, USAGE_NAMES, EpochAdapter, translate
-from cost_pipeline.normalise import NormaliseError, ReportedTokens, normalise
+from cost_pipeline.ingest.epoch import (
+    ROW_FIELDS,
+    USAGE_FIELDS,
+    USAGE_NAMES,
+    EpochAdapter,
+    translate,
+)
+from cost_pipeline.ingest.normalise import NormaliseError, ReportedTokens, normalise
 
-FIXTURE = Path(__file__).parents[1] / "data" / "epoch" / "swe_bench_verified.jsonl"
+FIXTURE = Path(__file__).parents[2] / "data" / "epoch" / "swe_bench_verified.jsonl"
 
 # (provider, model, effort) → (run id, pass, scored), from the PRD §3 fixture table.
 EXPECTED = {

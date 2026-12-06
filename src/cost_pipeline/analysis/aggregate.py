@@ -17,18 +17,25 @@ from fractions import Fraction
 
 from pydantic import BaseModel, ConfigDict
 
-from cost_pipeline.catalogue import Catalogue
-from cost_pipeline.compare import (
+from cost_pipeline.analysis.compare import (
     DEFAULT_RESAMPLES,
     ConfigOutcomes,
     TaskOutcome,
     Verdict,
     compare_all,
 )
+from cost_pipeline.analysis.validate import QuarantineEntry, Validated
 from cost_pipeline.contract import EvalRecord, RunConfig
-from cost_pipeline.overrides import Override, Overrides
-from cost_pipeline.price import Basis, ResolvedPrice, Unpriced, UnpricedReason, cost, resolve
-from cost_pipeline.validate import QuarantineEntry, Validated
+from cost_pipeline.pricing.catalogue import Catalogue
+from cost_pipeline.pricing.overrides import Override, Overrides
+from cost_pipeline.pricing.price import (
+    Basis,
+    ResolvedPrice,
+    Unpriced,
+    UnpricedReason,
+    cost,
+    resolve,
+)
 
 FIXED_CAVEATS = (
     "Prices are first-party list prices at the pinned catalogue date, standard tier, "

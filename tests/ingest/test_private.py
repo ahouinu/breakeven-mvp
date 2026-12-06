@@ -7,11 +7,11 @@ from typing import Any
 import pytest
 
 from cost_pipeline.contract import AdapterItem, EvalRecord, Rejected, RejectReason, RunConfig
-from cost_pipeline.overrides import PriceOverride, load_overrides
-from cost_pipeline.private import PrivateAdapter, PrivateRow
+from cost_pipeline.ingest.private import PrivateAdapter, PrivateRow
+from cost_pipeline.pricing.overrides import PriceOverride, load_overrides
 from tests.contract.private import row
 
-ROOT = Path(__file__).parent.parent
+ROOT = Path(__file__).parents[2]
 EXAMPLE = ROOT / "examples" / "private_eval.jsonl"
 COLUMNS = list(PrivateRow.model_fields)
 

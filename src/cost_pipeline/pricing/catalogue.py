@@ -20,8 +20,8 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict
 
-from cost_pipeline.mapping import CatalogueRef
-from cost_pipeline.overrides import TokenPrices
+from cost_pipeline.pricing.mapping import CatalogueRef
+from cost_pipeline.pricing.overrides import TokenPrices
 
 DEFAULT_CATALOGUE = Path("data/prices/genai_prices_196a8bf8.json")
 PIN_DATE = date(2026, 12, 4)

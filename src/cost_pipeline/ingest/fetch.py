@@ -7,7 +7,7 @@ or deflate (method 8) depending on the Inspect version; the stdlib reads both.
 Licensing boundary (docs/PRD.md §3): the fixture is built from an allowlist. Prompts,
 transcripts, patches, test output, score explanations and metadata never leave this module.
 
-    uv run python -m cost_pipeline.fetch [--out data/epoch]
+    uv run python -m cost_pipeline.ingest.fetch [--out data/epoch]
 """
 
 import argparse
@@ -22,7 +22,7 @@ from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
-from cost_pipeline.epoch import SCENARIO, USAGE_FIELDS, EpochRow
+from cost_pipeline.ingest.epoch import SCENARIO, USAGE_FIELDS, EpochRow
 
 SCORER = "swe_bench_scorer"
 LOG_URL = (

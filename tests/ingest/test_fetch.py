@@ -7,8 +7,8 @@ from typing import Any
 
 import pytest
 
-from cost_pipeline.epoch import ROW_FIELDS, EpochRow
-from cost_pipeline.fetch import FetchError, extract_run, keep_newest, to_jsonl
+from cost_pipeline.ingest.epoch import ROW_FIELDS, EpochRow
+from cost_pipeline.ingest.fetch import FetchError, extract_run, keep_newest, to_jsonl
 
 SECRET = "SECRET-TASK-TEXT"
 

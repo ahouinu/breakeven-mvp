@@ -4,11 +4,11 @@ from typing import Any
 
 import pytest
 
-from cost_pipeline.catalogue import Catalogue, load_catalogue
 from cost_pipeline.contract import RunConfig, Tokens
-from cost_pipeline.mapping import MODEL_MAP
-from cost_pipeline.overrides import Overrides, TokenPrices
-from cost_pipeline.price import (
+from cost_pipeline.pricing.catalogue import Catalogue, load_catalogue
+from cost_pipeline.pricing.mapping import MODEL_MAP
+from cost_pipeline.pricing.overrides import Overrides, TokenPrices
+from cost_pipeline.pricing.price import (
     AmbiguousOverrideError,
     Basis,
     ResolvedPrice,
@@ -18,7 +18,7 @@ from cost_pipeline.price import (
     resolve,
 )
 
-CATALOGUE_PATH = Path(__file__).parents[1] / "data/prices/genai_prices_196a8bf8.json"
+CATALOGUE_PATH = Path(__file__).parents[2] / "data/prices/genai_prices_196a8bf8.json"
 NONE = Overrides()
 
 

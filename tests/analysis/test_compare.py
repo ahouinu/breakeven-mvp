@@ -4,7 +4,7 @@ from fractions import Fraction
 
 import pytest
 
-from cost_pipeline.compare import (
+from cost_pipeline.analysis.compare import (
     BANDS,
     ConfigOutcomes,
     TaskOutcome,

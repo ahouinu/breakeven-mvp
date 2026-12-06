@@ -4,6 +4,20 @@ Decisions, dead ends and caught AI mistakes, newest first. Work tracking lives e
 
 ## 2026-12-06
 
+### Decision: the private eval format
+
+- One flat row per trial, the same columns in JSONL and CSV: task, trial, scenario, provider, model, effort, harness, `passed`, and the provider's own token counts (`input`, `output`, `cache_read`, `cache_write`, `reasoning`, `total`). Flat columns keep CSV a plain mirror of JSONL rather than a second format.
+- Rows carry tokens as the provider reported them, not canonical ones. The adapter normalises them once through the shared per-route normaliser, using `provider` as the route. So a private eval gets the same token-identity check as the Epoch fixture, and a route the table does not know is rejected, not guessed.
+- JSONL types are strict: a count written as `"10"` or a result written as `"true"` is malformed. CSV has no types, so its cells are parsed, and `passed` accepts only `true`, `false` or empty.
+- A missing result is never silently unscored. In JSONL, `passed` must be present (`null` means unscored). In CSV, an empty `passed` cell is the only way to write null.
+- Every rejection points at `file:line` using the file name only, so the same inputs give the same refs on any machine. CSV line numbers count the header.
+- The CSV reader is a separate function of about 30 lines, because it is first in the PRD's cut order.
+- `examples/private_eval.jsonl` is synthetic: Sonnet 4.6 behind a fictional internal gateway at `medium` (baseline) and `high` (candidate) effort over 12 made-up tickets, with repeated trials, one unscored row and one row whose total does not add up. Its negotiated price in `data/price_overrides.yaml` is fictional and says so in `source`.
+
+### Caught: a normaliser draft that ignored the pinned interface
+
+The private adapter was built in parallel with the normaliser, against a pinned interface: `normalise(provider, model, ReportedTokens)`, raising one `NormaliseError` that carries its reject reason. The first normaliser commit drifted from the pin. It took a `"provider/model"` string and a loosely keyed usage dict, and split the failures across two error classes. The private adapter briefly coded against that draft. The normaliser was then rewritten to the pin and the adapter ported back, so each adapter now catches one error and copies its reason into `Rejected`. Lesson: when two sessions share a seam, check the landed code against the pin before building on it.
+
 ### Decision: Epoch fetch, fixture and normaliser
 
 - **One allowlist, enforced twice.** `EpochRow` (pydantic, `extra="forbid"`) is the fixture row. The fetch validates each row against it before writing, and the adapter validates each line against it on read, so a field outside it can neither be written nor read. Usage keeps Inspect's own key names. A count the log does not report is left out of the row, not written as 0, so absence stays visible; the normaliser reads it as 0.

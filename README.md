@@ -67,7 +67,7 @@ mise run pipeline -- --hourly-rate 80   # another assumed rate for break-even ti
 - **`snapshot.json`**: precomputed metrics and verdicts for every configuration and ordered pair. Deterministic (`Decimal` money, stable sorts, seeded bootstrap, no wall-clock time): two runs on the same inputs produce byte-identical output.
 - **GitHub Pages**: a static page that renders `snapshot.json` directly (Pareto scatter of cost per task against pass rate with CI whiskers, summary table, verdict callout, and attribution).
 
-Live snapshot: https://ahouinu.github.io/breakeven-mvp/ (rebuilt by CI from the committed inputs on every push to `main`; build it locally with `mise run site`).
+The page is not published yet. Build and preview it locally with `mise run site`; CI deploys it to GitHub Pages only when the workflow is run by hand on `main`.
 
 ## Limitations
 

@@ -21,9 +21,7 @@ class RunConfig(_Frozen):
     """The configuration under test. Value object: equal fields mean the same config."""
 
     provider: str = Field(
-        min_length=1,
-        description="Provider as the eval data names it, e.g. `epoch`, `openai`. "
-        "It selects token semantics; prices come from the model mapping, never from this.",
+        min_length=1, description="Provider as the eval data names it, e.g. `epoch`, `openai`. "
     )
     model: str = Field(min_length=1)
     effort: str = Field(default="default", min_length=1)

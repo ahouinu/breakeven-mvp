@@ -1,0 +1,2324 @@
+{
+  "baselines": {
+    "swe_bench_verified": "epoch/deepseek-v4-pro@max [swe_bench_verified]",
+    "synthetic_internal_tickets": "anthropic/synthetic-model-a@medium [synthetic-gateway]"
+  },
+  "caveats": [
+    "Catalogue prices are first-party list prices at the pinned catalogue date, standard tier, off-peak rate (PRD §6). Override prices are listed under Overrides applied.",
+    "Runs routed through epoch/ are priced at the model's list price (first-party, or the override stated); that is an assumption.",
+    "Qwen 3.7 Max uses OpenRouter's reseller list price.",
+    "deepseek/deepseek-v4-pro: catalogue lists no cache_write_mtok; priced at 0",
+    "deepseek/deepseek-v4-pro: time-of-day rate 01:00:00Z to 04:00:00Z ignored; the base rate is used",
+    "deepseek/deepseek-v4-pro: time-of-day rate 06:00:00Z to 10:00:00Z ignored; the base rate is used",
+    "google/gemini-3.5-flash: catalogue lists no cache_write_mtok; priced at 0",
+    "openai/gpt-5.4: cache_read_mtok rises to 0.5 above 272000 tokens per request; the base tier is used",
+    "openai/gpt-5.4: catalogue lists no cache_write_mtok; priced at 0",
+    "openai/gpt-5.4: input_mtok rises to 5 above 272000 tokens per request; the base tier is used",
+    "openai/gpt-5.4: output_mtok rises to 22.5 above 272000 tokens per request; the base tier is used",
+    "openai/gpt-5: catalogue lists no cache_write_mtok; priced at 0"
+  ],
+  "configs": [
+    {
+      "applied": [],
+      "basis": "catalogue",
+      "caveats": [],
+      "ci_high": 0.8677685950413222,
+      "ci_low": 0.8016528925619835,
+      "config": {
+        "effort": "max",
+        "harness": "swe_bench_verified",
+        "model": "claude-opus-4-7",
+        "provider": "anthropic"
+      },
+      "cost_per_success": "2.644857201732673267326732673",
+      "cost_per_task": "2.207690722107438016528925620",
+      "display": {
+        "ci": "80.2%–86.8%",
+        "cost_per_success": "$2.6449",
+        "cost_per_task": "$2.2077",
+        "pass_rate": "83.5%",
+        "plot": {
+          "x": 2.207690722107438,
+          "y": 83.47107438016529
+        },
+        "price": "catalogue",
+        "whisker": {
+          "high": 86.77685950413222,
+          "low": 80.16528925619835
+        }
+      },
+      "label": "anthropic/claude-opus-4-7@max [swe_bench_verified]",
+      "pass_rate": {
+        "exact": "101/121",
+        "float": 0.8347107438016529
+      },
+      "passes": 404,
+      "scenario_id": "swe_bench_verified",
+      "tasks": 484,
+      "trials": 484,
+      "unpriced_reason": null,
+      "unscored_spend": "0",
+      "unscored_trials": 0
+    },
+    {
+      "applied": [],
+      "basis": "catalogue",
+      "caveats": [],
+      "ci_high": 0.7892561983471075,
+      "ci_low": 0.7128099173553719,
+      "config": {
+        "effort": "default",
+        "harness": "swe_bench_verified",
+        "model": "claude-sonnet-4-6",
+        "provider": "anthropic"
+      },
+      "cost_per_success": "0.5476892398351648351648351648",
+      "cost_per_task": "0.4118985192148760330578512397",
+      "display": {
+        "ci": "71.3%–78.9%",
+        "cost_per_success": "$0.5477",
+        "cost_per_task": "$0.4119",
+        "pass_rate": "75.2%",
+        "plot": {
+          "x": 0.411898519214876,
+          "y": 75.20661157024793
+        },
+        "price": "catalogue",
+        "whisker": {
+          "high": 78.92561983471074,
+          "low": 71.28099173553719
+        }
+      },
+      "label": "anthropic/claude-sonnet-4-6@default [swe_bench_verified]",
+      "pass_rate": {
+        "exact": "91/121",
+        "float": 0.7520661157024794
+      },
+      "passes": 364,
+      "scenario_id": "swe_bench_verified",
+      "tasks": 484,
+      "trials": 484,
+      "unpriced_reason": null,
+      "unscored_spend": "0",
+      "unscored_trials": 0
+    },
+    {
+      "applied": [
+        {
+          "caveat": null,
+          "effective_date": "2026-12-01",
+          "kind": "price",
+          "match": {
+            "effort": null,
+            "harness": "synthetic-gateway",
+            "model": "synthetic-model-a",
+            "provider": "anthropic"
+          },
+          "prices": {
+            "cache_read": "0.08",
+            "cache_write": "1.00",
+            "input": "0.80",
+            "output": "4.00"
+          },
+          "source": "synthetic: made-up gateway price for synthetic-model-a (private-eval demo)"
+        }
+      ],
+      "basis": "override",
+      "caveats": [],
+      "ci_high": 0.6388888888888888,
+      "ci_low": 0.19444444444444445,
+      "config": {
+        "effort": "medium",
+        "harness": "synthetic-gateway",
+        "model": "synthetic-model-a",
+        "provider": "anthropic"
+      },
+      "cost_per_success": "0.1509702133333333333333333333",
+      "cost_per_task": "0.06290425555555555555555555556",
+      "display": {
+        "ci": "19.4%–63.9%",
+        "cost_per_success": "$0.1510",
+        "cost_per_task": "$0.0629",
+        "pass_rate": "41.7%",
+        "plot": {
+          "x": 0.06290425555555555,
+          "y": 41.666666666666664
+        },
+        "price": "override",
+        "whisker": {
+          "high": 63.888888888888886,
+          "low": 19.444444444444446
+        }
+      },
+      "label": "anthropic/synthetic-model-a@medium [synthetic-gateway]",
+      "pass_rate": {
+        "exact": "5/12",
+        "float": 0.4166666666666667
+      },
+      "passes": 10,
+      "scenario_id": "synthetic_internal_tickets",
+      "tasks": 18,
+      "trials": 21,
+      "unpriced_reason": null,
+      "unscored_spend": "0",
+      "unscored_trials": 0
+    },
+    {
+      "applied": [
+        {
+          "caveat": null,
+          "effective_date": "2026-12-01",
+          "kind": "price",
+          "match": {
+            "effort": null,
+            "harness": "synthetic-gateway",
+            "model": "synthetic-model-b",
+            "provider": "anthropic"
+          },
+          "prices": {
+            "cache_read": "0.20",
+            "cache_write": "2.50",
+            "input": "2.00",
+            "output": "10.00"
+          },
+          "source": "synthetic: made-up gateway price for synthetic-model-b (private-eval demo)"
+        }
+      ],
+      "basis": "override",
+      "caveats": [],
+      "ci_high": 1.0,
+      "ci_low": 0.6666666666666667,
+      "config": {
+        "effort": "medium",
+        "harness": "synthetic-gateway",
+        "model": "synthetic-model-b",
+        "provider": "anthropic"
+      },
+      "cost_per_success": "0.2137977666666666666666666668",
+      "cost_per_task": "0.1781648055555555555555555556",
+      "display": {
+        "ci": "66.7%–100.0%",
+        "cost_per_success": "$0.2138",
+        "cost_per_task": "$0.1782",
+        "pass_rate": "83.3%",
+        "plot": {
+          "x": 0.17816480555555556,
+          "y": 83.33333333333333
+        },
+        "price": "override",
+        "whisker": {
+          "high": 100.0,
+          "low": 66.66666666666667
+        }
+      },
+      "label": "anthropic/synthetic-model-b@medium [synthetic-gateway]",
+      "pass_rate": {
+        "exact": "5/6",
+        "float": 0.8333333333333334
+      },
+      "passes": 18,
+      "scenario_id": "synthetic_internal_tickets",
+      "tasks": 18,
+      "trials": 21,
+      "unpriced_reason": null,
+      "unscored_spend": "0",
+      "unscored_trials": 0
+    },
+    {
+      "applied": [
+        {
+          "caveat": null,
+          "effective_date": "2026-12-01",
+          "kind": "price",
+          "match": {
+            "effort": null,
+            "harness": "synthetic-gateway",
+            "model": "synthetic-model-c",
+            "provider": "anthropic"
+          },
+          "prices": {
+            "cache_read": "0.40",
+            "cache_write": "5.00",
+            "input": "4.00",
+            "output": "20.00"
+          },
+          "source": "synthetic: made-up gateway price for synthetic-model-c (private-eval demo)"
+        }
+      ],
+      "basis": "override",
+      "caveats": [],
+      "ci_high": 0.8888888888888887,
+      "ci_low": 0.5,
+      "config": {
+        "effort": "high",
+        "harness": "synthetic-gateway",
+        "model": "synthetic-model-c",
+        "provider": "anthropic"
+      },
+      "cost_per_success": "0.6784810000000000000000000001",
+      "cost_per_task": "0.4900140555555555555555555556",
+      "display": {
+        "ci": "50.0%–88.9%",
+        "cost_per_success": "$0.6785",
+        "cost_per_task": "$0.4900",
+        "pass_rate": "72.2%",
+        "plot": {
+          "x": 0.49001405555555555,
+          "y": 72.22222222222223
+        },
+        "price": "override",
+        "whisker": {
+          "high": 88.88888888888887,
+          "low": 50.0
+        }
+      },
+      "label": "anthropic/synthetic-model-c@high [synthetic-gateway]",
+      "pass_rate": {
+        "exact": "13/18",
+        "float": 0.7222222222222222
+      },
+      "passes": 16,
+      "scenario_id": "synthetic_internal_tickets",
+      "tasks": 18,
+      "trials": 21,
+      "unpriced_reason": null,
+      "unscored_spend": "0.425913",
+      "unscored_trials": 1
+    },
+    {
+      "applied": [
+        {
+          "caveat": null,
+          "effective_date": "2026-12-01",
+          "kind": "price",
+          "match": {
+            "effort": null,
+            "harness": "synthetic-gateway",
+            "model": "synthetic-model-c",
+            "provider": "anthropic"
+          },
+          "prices": {
+            "cache_read": "0.40",
+            "cache_write": "5.00",
+            "input": "4.00",
+            "output": "20.00"
+          },
+          "source": "synthetic: made-up gateway price for synthetic-model-c (private-eval demo)"
+        }
+      ],
+      "basis": "override",
+      "caveats": [],
+      "ci_high": 0.6944444444444444,
+      "ci_low": 0.25,
+      "config": {
+        "effort": "medium",
+        "harness": "synthetic-gateway",
+        "model": "synthetic-model-c",
+        "provider": "anthropic"
+      },
+      "cost_per_success": "0.7708177058823529411764705882",
+      "cost_per_task": "0.36399725",
+      "display": {
+        "ci": "25.0%–69.4%",
+        "cost_per_success": "$0.7708",
+        "cost_per_task": "$0.3640",
+        "pass_rate": "47.2%",
+        "plot": {
+          "x": 0.36399725,
+          "y": 47.22222222222222
+        },
+        "price": "override",
+        "whisker": {
+          "high": 69.44444444444444,
+          "low": 25.0
+        }
+      },
+      "label": "anthropic/synthetic-model-c@medium [synthetic-gateway]",
+      "pass_rate": {
+        "exact": "17/36",
+        "float": 0.4722222222222222
+      },
+      "passes": 10,
+      "scenario_id": "synthetic_internal_tickets",
+      "tasks": 18,
+      "trials": 21,
+      "unpriced_reason": null,
+      "unscored_spend": "0",
+      "unscored_trials": 0
+    },
+    {
+      "applied": [],
+      "basis": "catalogue",
+      "caveats": [
+        "deepseek/deepseek-v4-pro: time-of-day rate 01:00:00Z to 04:00:00Z ignored; the base rate is used",
+        "deepseek/deepseek-v4-pro: time-of-day rate 06:00:00Z to 10:00:00Z ignored; the base rate is used",
+        "deepseek/deepseek-v4-pro: catalogue lists no cache_write_mtok; priced at 0"
+      ],
+      "ci_high": 0.8136645962732919,
+      "ci_low": 0.7391304347826086,
+      "config": {
+        "effort": "max",
+        "harness": "swe_bench_verified",
+        "model": "deepseek-v4-pro",
+        "provider": "epoch"
+      },
+      "cost_per_success": "0.25939503110400000000000000",
+      "cost_per_task": "0.2013936576894409937888198758",
+      "display": {
+        "ci": "73.9%–81.4%",
+        "cost_per_success": "$0.2594",
+        "cost_per_task": "$0.2014",
+        "pass_rate": "77.6%",
+        "plot": {
+          "x": 0.20139365768944098,
+          "y": 77.63975155279503
+        },
+        "price": "catalogue",
+        "whisker": {
+          "high": 81.36645962732919,
+          "low": 73.91304347826086
+        }
+      },
+      "label": "epoch/deepseek-v4-pro@max [swe_bench_verified]",
+      "pass_rate": {
+        "exact": "125/161",
+        "float": 0.7763975155279503
+      },
+      "passes": 375,
+      "scenario_id": "swe_bench_verified",
+      "tasks": 483,
+      "trials": 483,
+      "unpriced_reason": null,
+      "unscored_spend": "0.026123812",
+      "unscored_trials": 1
+    },
+    {
+      "applied": [],
+      "basis": "catalogue",
+      "caveats": [
+        "google/gemini-3.5-flash: catalogue lists no cache_write_mtok; priced at 0"
+      ],
+      "ci_high": 0.8285123966942148,
+      "ci_low": 0.756198347107438,
+      "config": {
+        "effort": "high",
+        "harness": "swe_bench_verified",
+        "model": "gemini-3.5-flash",
+        "provider": "epoch"
+      },
+      "cost_per_success": "0.88642696093750000000000000",
+      "cost_per_task": "0.7032808946280991735537190083",
+      "display": {
+        "ci": "75.6%–82.9%",
+        "cost_per_success": "$0.8864",
+        "cost_per_task": "$0.7033",
+        "pass_rate": "79.3%",
+        "plot": {
+          "x": 0.7032808946280992,
+          "y": 79.33884297520662
+        },
+        "price": "catalogue",
+        "whisker": {
+          "high": 82.85123966942149,
+          "low": 75.6198347107438
+        }
+      },
+      "label": "epoch/gemini-3.5-flash@high [swe_bench_verified]",
+      "pass_rate": {
+        "exact": "96/121",
+        "float": 0.7933884297520661
+      },
+      "passes": 384,
+      "scenario_id": "swe_bench_verified",
+      "tasks": 484,
+      "trials": 484,
+      "unpriced_reason": null,
+      "unscored_spend": "0",
+      "unscored_trials": 0
+    },
+    {
+      "applied": [
+        {
+          "caveat": "Qwen 3.7 Max uses OpenRouter's reseller list price.",
+          "effective_date": "2026-10-19",
+          "kind": "price",
+          "match": {
+            "effort": null,
+            "harness": null,
+            "model": "qwen3.7-max",
+            "provider": "epoch"
+          },
+          "prices": {
+            "cache_read": "0.295",
+            "cache_write": "1.84375",
+            "input": "1.475",
+            "output": "4.425"
+          },
+          "source": "reseller list price: OpenRouter qwen/qwen3.7-max via genai-prices 196a8bf8"
+        }
+      ],
+      "basis": "override",
+      "caveats": [
+        "Qwen 3.7 Max uses OpenRouter's reseller list price."
+      ],
+      "ci_high": 0.8099173553719007,
+      "ci_low": 0.7354855371900826,
+      "config": {
+        "effort": "default",
+        "harness": "swe_bench_verified",
+        "model": "qwen3.7-max",
+        "provider": "epoch"
+      },
+      "cost_per_success": "0.6671910020621657754010695188",
+      "cost_per_task": "0.5155566834116735537190082645",
+      "display": {
+        "ci": "73.5%–81.0%",
+        "cost_per_success": "$0.6672",
+        "cost_per_task": "$0.5156",
+        "pass_rate": "77.3%",
+        "plot": {
+          "x": 0.5155566834116736,
+          "y": 77.27272727272727
+        },
+        "price": "override",
+        "whisker": {
+          "high": 80.99173553719007,
+          "low": 73.54855371900825
+        }
+      },
+      "label": "epoch/qwen3.7-max@default [swe_bench_verified]",
+      "pass_rate": {
+        "exact": "17/22",
+        "float": 0.7727272727272727
+      },
+      "passes": 374,
+      "scenario_id": "swe_bench_verified",
+      "tasks": 484,
+      "trials": 484,
+      "unpriced_reason": null,
+      "unscored_spend": "0",
+      "unscored_trials": 0
+    },
+    {
+      "applied": [],
+      "basis": "catalogue",
+      "caveats": [
+        "openai/gpt-5: catalogue lists no cache_write_mtok; priced at 0"
+      ],
+      "ci_high": 0.7747933884297521,
+      "ci_low": 0.6962809917355371,
+      "config": {
+        "effort": "high",
+        "harness": "swe_bench_verified",
+        "model": "gpt-5-2025-08-07",
+        "provider": "openai"
+      },
+      "cost_per_success": "1.380991493679775280898876404",
+      "cost_per_task": "1.015770602789256198347107438",
+      "display": {
+        "ci": "69.6%–77.5%",
+        "cost_per_success": "$1.3810",
+        "cost_per_task": "$1.0158",
+        "pass_rate": "73.6%",
+        "plot": {
+          "x": 1.0157706027892561,
+          "y": 73.55371900826447
+        },
+        "price": "catalogue",
+        "whisker": {
+          "high": 77.47933884297521,
+          "low": 69.62809917355372
+        }
+      },
+      "label": "openai/gpt-5-2025-08-07@high [swe_bench_verified]",
+      "pass_rate": {
+        "exact": "89/121",
+        "float": 0.7355371900826446
+      },
+      "passes": 356,
+      "scenario_id": "swe_bench_verified",
+      "tasks": 484,
+      "trials": 484,
+      "unpriced_reason": null,
+      "unscored_spend": "0",
+      "unscored_trials": 0
+    },
+    {
+      "applied": [],
+      "basis": "catalogue",
+      "caveats": [
+        "openai/gpt-5: catalogue lists no cache_write_mtok; priced at 0"
+      ],
+      "ci_high": 0.756198347107438,
+      "ci_low": 0.6756198347107438,
+      "config": {
+        "effort": "medium",
+        "harness": "swe_bench_verified",
+        "model": "gpt-5-2025-08-07",
+        "provider": "openai"
+      },
+      "cost_per_success": "0.8222960223988439306358381503",
+      "cost_per_task": "0.5878397184917355371900826446",
+      "display": {
+        "ci": "67.6%–75.6%",
+        "cost_per_success": "$0.8223",
+        "cost_per_task": "$0.5878",
+        "pass_rate": "71.5%",
+        "plot": {
+          "x": 0.5878397184917356,
+          "y": 71.48760330578513
+        },
+        "price": "catalogue",
+        "whisker": {
+          "high": 75.6198347107438,
+          "low": 67.56198347107438
+        }
+      },
+      "label": "openai/gpt-5-2025-08-07@medium [swe_bench_verified]",
+      "pass_rate": {
+        "exact": "173/242",
+        "float": 0.7148760330578512
+      },
+      "passes": 346,
+      "scenario_id": "swe_bench_verified",
+      "tasks": 484,
+      "trials": 484,
+      "unpriced_reason": null,
+      "unscored_spend": "0",
+      "unscored_trials": 0
+    },
+    {
+      "applied": [],
+      "basis": "catalogue",
+      "caveats": [
+        "openai/gpt-5.4: input_mtok rises to 5 above 272000 tokens per request; the base tier is used",
+        "openai/gpt-5.4: cache_read_mtok rises to 0.5 above 272000 tokens per request; the base tier is used",
+        "openai/gpt-5.4: catalogue lists no cache_write_mtok; priced at 0",
+        "openai/gpt-5.4: output_mtok rises to 22.5 above 272000 tokens per request; the base tier is used"
+      ],
+      "ci_high": 0.8057851239669421,
+      "ci_low": 0.731404958677686,
+      "config": {
+        "effort": "high",
+        "harness": "swe_bench_verified",
+        "model": "gpt-5.4-2026-03-05",
+        "provider": "openai"
+      },
+      "cost_per_success": "1.023892184139784946236559140",
+      "cost_per_task": "0.7869584555785123966942148760",
+      "display": {
+        "ci": "73.1%–80.6%",
+        "cost_per_success": "$1.0239",
+        "cost_per_task": "$0.7870",
+        "pass_rate": "76.9%",
+        "plot": {
+          "x": 0.7869584555785124,
+          "y": 76.85950413223141
+        },
+        "price": "catalogue",
+        "whisker": {
+          "high": 80.57851239669421,
+          "low": 73.14049586776859
+        }
+      },
+      "label": "openai/gpt-5.4-2026-03-05@high [swe_bench_verified]",
+      "pass_rate": {
+        "exact": "93/121",
+        "float": 0.768595041322314
+      },
+      "passes": 372,
+      "scenario_id": "swe_bench_verified",
+      "tasks": 484,
+      "trials": 484,
+      "unpriced_reason": null,
+      "unscored_spend": "0",
+      "unscored_trials": 0
+    }
+  ],
+  "headline": {
+    "baseline": "epoch/deepseek-v4-pro@max [swe_bench_verified]",
+    "candidate": "anthropic/claude-opus-4-7@max [swe_bench_verified]",
+    "scenario": "swe_bench_verified",
+    "summary": "anthropic/claude-opus-4-7@max [swe_bench_verified] against epoch/deepseek-v4-pro@max [swe_bench_verified]: +5.8pp pass rate (95% CI [+2.7pp, +8.9pp]) for +$2.0020 per task. That is +$34.53 per extra success. It pays for itself if each extra success saves more than 21 min of staff time.",
+    "verdict": "trade_off",
+    "verdict_text": "Trade-off: reliably better, at a higher cost."
+  },
+  "hourly_rate": {
+    "assumption": "Break-even time assumes engineering time at $100/h (an assumption, not a valuation).",
+    "role": "engineering",
+    "usd_per_hour": "100"
+  },
+  "inputs": {
+    "catalogue_commit": "196a8bf8",
+    "files": {
+      "epoch_fixture": {
+        "path": "data/epoch/swe_bench_verified.jsonl",
+        "sha256": "8f9fd0b5a160a916d5cb8c90df213fa05c2d89182810e6bc3e018fde11843c52"
+      },
+      "price_catalogue": {
+        "path": "data/prices/genai_prices_196a8bf8.json",
+        "sha256": "ff4d595bc78433cab3ed0ec3d67016a4311da604b784409639d759c67d3a2a03"
+      },
+      "private_eval": {
+        "path": "examples/private_eval.jsonl",
+        "sha256": "495fd2f1bcb3a7d583ac8a7f8a9759426bfff34eb451a7e98a3c33fb7ea366a7"
+      }
+    },
+    "input_hash": "746dacae44ce2ba7f145b0fe35d4ddaf1a6fc0f2a26cc46051770e42aa2dabe6",
+    "overrides": {
+      "path": "data/price_overrides.yaml",
+      "sha256": "8d062d11f169e7088cc0f527ccf56ae5a63a58de876e35f6b00442cce89b6dc3"
+    }
+  },
+  "notes": [
+    "Per-config CIs are unpaired bootstraps over tasks, for plot whiskers; compare configs with the paired CI in `pairs`.",
+    "Cost per extra success and break-even time are shown only when the pair's CI lower bound is above 0."
+  ],
+  "overrides_applied": [
+    {
+      "caveat": null,
+      "effective_date": "2026-12-01",
+      "kind": "price",
+      "match": {
+        "effort": null,
+        "harness": "synthetic-gateway",
+        "model": "synthetic-model-a",
+        "provider": "anthropic"
+      },
+      "prices": {
+        "cache_read": "0.08",
+        "cache_write": "1.00",
+        "input": "0.80",
+        "output": "4.00"
+      },
+      "source": "synthetic: made-up gateway price for synthetic-model-a (private-eval demo)"
+    },
+    {
+      "caveat": null,
+      "effective_date": "2026-12-01",
+      "kind": "price",
+      "match": {
+        "effort": null,
+        "harness": "synthetic-gateway",
+        "model": "synthetic-model-b",
+        "provider": "anthropic"
+      },
+      "prices": {
+        "cache_read": "0.20",
+        "cache_write": "2.50",
+        "input": "2.00",
+        "output": "10.00"
+      },
+      "source": "synthetic: made-up gateway price for synthetic-model-b (private-eval demo)"
+    },
+    {
+      "caveat": null,
+      "effective_date": "2026-12-01",
+      "kind": "price",
+      "match": {
+        "effort": null,
+        "harness": "synthetic-gateway",
+        "model": "synthetic-model-c",
+        "provider": "anthropic"
+      },
+      "prices": {
+        "cache_read": "0.40",
+        "cache_write": "5.00",
+        "input": "4.00",
+        "output": "20.00"
+      },
+      "source": "synthetic: made-up gateway price for synthetic-model-c (private-eval demo)"
+    },
+    {
+      "caveat": "Qwen 3.7 Max uses OpenRouter's reseller list price.",
+      "effective_date": "2026-10-19",
+      "kind": "price",
+      "match": {
+        "effort": null,
+        "harness": null,
+        "model": "qwen3.7-max",
+        "provider": "epoch"
+      },
+      "prices": {
+        "cache_read": "0.295",
+        "cache_write": "1.84375",
+        "input": "1.475",
+        "output": "4.425"
+      },
+      "source": "reseller list price: OpenRouter qwen/qwen3.7-max via genai-prices 196a8bf8"
+    }
+  ],
+  "pairs": [
+    {
+      "baseline": "anthropic/claude-sonnet-4-6@default [swe_bench_verified]",
+      "break_even_hours": "0.2172908565500000000000000",
+      "candidate": "anthropic/claude-opus-4-7@max [swe_bench_verified]",
+      "ci_high": 0.1115702479338843,
+      "ci_low": 0.05578512396694215,
+      "cost_per_extra_success": "21.7290856550000000000000000",
+      "delta_cost": "1.795792202892561983471074380",
+      "delta_pass": {
+        "exact": "10/121",
+        "float": 0.08264462809917356
+      },
+      "display": {
+        "break_even": "13 min",
+        "ci": "[+5.6pp, +11.2pp]",
+        "cost_per_extra_success": "+$21.73",
+        "delta_cost": "+$1.7958",
+        "delta_pass": "+8.3pp",
+        "verdict": "Trade-off: reliably better, at a higher cost."
+      },
+      "shared_tasks": 484,
+      "verdict": "trade_off"
+    },
+    {
+      "baseline": "epoch/deepseek-v4-pro@max [swe_bench_verified]",
+      "break_even_hours": "0.3453411369950000000000000",
+      "candidate": "anthropic/claude-opus-4-7@max [swe_bench_verified]",
+      "ci_high": 0.08902691511387165,
+      "ci_low": 0.026915113871635615,
+      "cost_per_extra_success": "34.5341136995000000000000000",
+      "delta_cost": "2.001977605768115942028985507",
+      "delta_pass": {
+        "exact": "4/69",
+        "float": 0.057971014492753624
+      },
+      "display": {
+        "break_even": "21 min",
+        "ci": "[+2.7pp, +8.9pp]",
+        "cost_per_extra_success": "+$34.53",
+        "delta_cost": "+$2.0020",
+        "delta_pass": "+5.8pp",
+        "verdict": "Trade-off: reliably better, at a higher cost."
+      },
+      "shared_tasks": 483,
+      "verdict": "trade_off"
+    },
+    {
+      "baseline": "epoch/gemini-3.5-flash@high [swe_bench_verified]",
+      "break_even_hours": "0.3640671782500000000000000002",
+      "candidate": "anthropic/claude-opus-4-7@max [swe_bench_verified]",
+      "ci_high": 0.07231404958677685,
+      "ci_low": 0.010330578512396695,
+      "cost_per_extra_success": "36.40671782500000000000000002",
+      "delta_cost": "1.504409827479338842975206612",
+      "delta_pass": {
+        "exact": "5/121",
+        "float": 0.04132231404958678
+      },
+      "display": {
+        "break_even": "22 min",
+        "ci": "[+1.0pp, +7.2pp]",
+        "cost_per_extra_success": "+$36.41",
+        "delta_cost": "+$1.5044",
+        "delta_pass": "+4.1pp",
+        "verdict": "Trade-off: reliably better, at a higher cost."
+      },
+      "shared_tasks": 484,
+      "verdict": "trade_off"
+    },
+    {
+      "baseline": "epoch/qwen3.7-max@default [swe_bench_verified]",
+      "break_even_hours": "0.2729976249095833333333333333",
+      "candidate": "anthropic/claude-opus-4-7@max [swe_bench_verified]",
+      "ci_high": 0.09297520661157024,
+      "ci_low": 0.030991735537190084,
+      "cost_per_extra_success": "27.29976249095833333333333333",
+      "delta_cost": "1.692134038695764462809917355",
+      "delta_pass": {
+        "exact": "15/242",
+        "float": 0.06198347107438017
+      },
+      "display": {
+        "break_even": "16 min",
+        "ci": "[+3.1pp, +9.3pp]",
+        "cost_per_extra_success": "+$27.30",
+        "delta_cost": "+$1.6921",
+        "delta_pass": "+6.2pp",
+        "verdict": "Trade-off: reliably better, at a higher cost."
+      },
+      "shared_tasks": 484,
+      "verdict": "trade_off"
+    },
+    {
+      "baseline": "openai/gpt-5-2025-08-07@high [swe_bench_verified]",
+      "break_even_hours": "0.1201852786979166666666666667",
+      "candidate": "anthropic/claude-opus-4-7@max [swe_bench_verified]",
+      "ci_high": 0.13429752066115702,
+      "ci_low": 0.06404958677685949,
+      "cost_per_extra_success": "12.01852786979166666666666667",
+      "delta_cost": "1.191920119318181818181818182",
+      "delta_pass": {
+        "exact": "12/121",
+        "float": 0.09917355371900827
+      },
+      "display": {
+        "break_even": "7 min",
+        "ci": "[+6.4pp, +13.4pp]",
+        "cost_per_extra_success": "+$12.02",
+        "delta_cost": "+$1.1919",
+        "delta_pass": "+9.9pp",
+        "verdict": "Trade-off: reliably better, at a higher cost."
+      },
+      "shared_tasks": 484,
+      "verdict": "trade_off"
+    },
+    {
+      "baseline": "openai/gpt-5-2025-08-07@medium [swe_bench_verified]",
+      "break_even_hours": "0.1351737734051724137931034483",
+      "candidate": "anthropic/claude-opus-4-7@max [swe_bench_verified]",
+      "ci_high": 0.15702479338842973,
+      "ci_low": 0.08471074380165289,
+      "cost_per_extra_success": "13.51737734051724137931034483",
+      "delta_cost": "1.619851003615702479338842975",
+      "delta_pass": {
+        "exact": "29/242",
+        "float": 0.11983471074380166
+      },
+      "display": {
+        "break_even": "8 min",
+        "ci": "[+8.5pp, +15.7pp]",
+        "cost_per_extra_success": "+$13.52",
+        "delta_cost": "+$1.6199",
+        "delta_pass": "+12.0pp",
+        "verdict": "Trade-off: reliably better, at a higher cost."
+      },
+      "shared_tasks": 484,
+      "verdict": "trade_off"
+    },
+    {
+      "baseline": "openai/gpt-5.4-2026-03-05@high [swe_bench_verified]",
+      "break_even_hours": "0.2148857553125000000000000",
+      "candidate": "anthropic/claude-opus-4-7@max [swe_bench_verified]",
+      "ci_high": 0.09917355371900827,
+      "ci_low": 0.03305785123966942,
+      "cost_per_extra_success": "21.4885755312500000000000000",
+      "delta_cost": "1.420732266528925619834710744",
+      "delta_pass": {
+        "exact": "8/121",
+        "float": 0.06611570247933884
+      },
+      "display": {
+        "break_even": "13 min",
+        "ci": "[+3.3pp, +9.9pp]",
+        "cost_per_extra_success": "+$21.49",
+        "delta_cost": "+$1.4207",
+        "delta_pass": "+6.6pp",
+        "verdict": "Trade-off: reliably better, at a higher cost."
+      },
+      "shared_tasks": 484,
+      "verdict": "trade_off"
+    },
+    {
+      "baseline": "anthropic/claude-opus-4-7@max [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "anthropic/claude-sonnet-4-6@default [swe_bench_verified]",
+      "ci_high": -0.05578512396694215,
+      "ci_low": -0.1115702479338843,
+      "cost_per_extra_success": null,
+      "delta_cost": "-1.795792202892561983471074380",
+      "delta_pass": {
+        "exact": "-10/121",
+        "float": -0.08264462809917356
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-11.2pp, -5.6pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "-$1.7958",
+        "delta_pass": "-8.3pp",
+        "verdict": "Trade-off: reliably worse, at a lower cost."
+      },
+      "shared_tasks": 484,
+      "verdict": "trade_off"
+    },
+    {
+      "baseline": "epoch/deepseek-v4-pro@max [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "anthropic/claude-sonnet-4-6@default [swe_bench_verified]",
+      "ci_high": 0.008281573498964804,
+      "ci_low": -0.05797101449275362,
+      "cost_per_extra_success": null,
+      "delta_cost": "0.2096484870310559006211180124",
+      "delta_pass": {
+        "exact": "-4/161",
+        "float": -0.024844720496894408
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-5.8pp, +0.8pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "+$0.2096",
+        "delta_pass": "-2.5pp",
+        "verdict": "Dominated: no cheaper and not reliably better."
+      },
+      "shared_tasks": 483,
+      "verdict": "dominated"
+    },
+    {
+      "baseline": "epoch/gemini-3.5-flash@high [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "anthropic/claude-sonnet-4-6@default [swe_bench_verified]",
+      "ci_high": -0.008264462809917356,
+      "ci_low": -0.0743801652892562,
+      "cost_per_extra_success": null,
+      "delta_cost": "-0.2913823754132231404958677686",
+      "delta_pass": {
+        "exact": "-5/121",
+        "float": -0.04132231404958678
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-7.4pp, -0.8pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "-$0.2914",
+        "delta_pass": "-4.1pp",
+        "verdict": "Trade-off: reliably worse, at a lower cost."
+      },
+      "shared_tasks": 484,
+      "verdict": "trade_off"
+    },
+    {
+      "baseline": "epoch/qwen3.7-max@default [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "anthropic/claude-sonnet-4-6@default [swe_bench_verified]",
+      "ci_high": 0.010330578512396695,
+      "ci_low": -0.05165289256198348,
+      "cost_per_extra_success": null,
+      "delta_cost": "-0.1036581641967975206611570248",
+      "delta_pass": {
+        "exact": "-5/242",
+        "float": -0.02066115702479339
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-5.2pp, +1.0pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "-$0.1037",
+        "delta_pass": "-2.1pp",
+        "verdict": "Inconclusive: cheaper, but the pass-rate change is within noise."
+      },
+      "shared_tasks": 484,
+      "verdict": "inconclusive"
+    },
+    {
+      "baseline": "openai/gpt-5-2025-08-07@high [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "anthropic/claude-sonnet-4-6@default [swe_bench_verified]",
+      "ci_high": 0.04757231404958678,
+      "ci_low": -0.014514462809917356,
+      "cost_per_extra_success": "-36.53426105625000000000000000",
+      "delta_cost": "-0.6038720835743801652892561983",
+      "delta_pass": {
+        "exact": "2/121",
+        "float": 0.01652892561983471
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-1.5pp, +4.8pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "-$0.6039",
+        "delta_pass": "+1.7pp",
+        "verdict": "Inconclusive: cheaper, but the pass-rate change is within noise."
+      },
+      "shared_tasks": 484,
+      "verdict": "inconclusive"
+    },
+    {
+      "baseline": "openai/gpt-5-2025-08-07@medium [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "anthropic/claude-sonnet-4-6@default [swe_bench_verified]",
+      "ci_high": 0.07024793388429752,
+      "ci_low": 0.004132231404958678,
+      "cost_per_extra_success": "-4.730863358333333333333333334",
+      "delta_cost": "-0.1759411992768595041322314050",
+      "delta_pass": {
+        "exact": "9/242",
+        "float": 0.0371900826446281
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[+0.4pp, +7.0pp]",
+        "cost_per_extra_success": "-$4.73",
+        "delta_cost": "-$0.1759",
+        "delta_pass": "+3.7pp",
+        "verdict": "Dominates: at least as cheap and reliably better."
+      },
+      "shared_tasks": 484,
+      "verdict": "dominates"
+    },
+    {
+      "baseline": "openai/gpt-5.4-2026-03-05@high [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "anthropic/claude-sonnet-4-6@default [swe_bench_verified]",
+      "ci_high": 0.01859504132231405,
+      "ci_low": -0.05165289256198348,
+      "cost_per_extra_success": null,
+      "delta_cost": "-0.3750599363636363636363636364",
+      "delta_pass": {
+        "exact": "-2/121",
+        "float": -0.01652892561983471
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-5.2pp, +1.9pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "-$0.3751",
+        "delta_pass": "-1.7pp",
+        "verdict": "Inconclusive: cheaper, but the pass-rate change is within noise."
+      },
+      "shared_tasks": 484,
+      "verdict": "inconclusive"
+    },
+    {
+      "baseline": "anthropic/synthetic-model-b@medium [synthetic-gateway]",
+      "break_even_hours": null,
+      "candidate": "anthropic/synthetic-model-a@medium [synthetic-gateway]",
+      "ci_high": -0.19444444444444445,
+      "ci_low": -0.6388888888888888,
+      "cost_per_extra_success": null,
+      "delta_cost": "-0.11526055",
+      "delta_pass": {
+        "exact": "-5/12",
+        "float": -0.4166666666666667
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-63.9pp, -19.4pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "-$0.1153",
+        "delta_pass": "-41.7pp",
+        "verdict": "Trade-off: reliably worse, at a lower cost."
+      },
+      "shared_tasks": 18,
+      "verdict": "trade_off"
+    },
+    {
+      "baseline": "anthropic/synthetic-model-c@high [synthetic-gateway]",
+      "break_even_hours": null,
+      "candidate": "anthropic/synthetic-model-a@medium [synthetic-gateway]",
+      "ci_high": -0.11111111111111109,
+      "ci_low": -0.5277777777777778,
+      "cost_per_extra_success": null,
+      "delta_cost": "-0.4271098",
+      "delta_pass": {
+        "exact": "-11/36",
+        "float": -0.3055555555555556
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-52.8pp, -11.1pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "-$0.4271",
+        "delta_pass": "-30.6pp",
+        "verdict": "Trade-off: reliably worse, at a lower cost."
+      },
+      "shared_tasks": 18,
+      "verdict": "trade_off"
+    },
+    {
+      "baseline": "anthropic/synthetic-model-c@medium [synthetic-gateway]",
+      "break_even_hours": null,
+      "candidate": "anthropic/synthetic-model-a@medium [synthetic-gateway]",
+      "ci_high": 0.25,
+      "ci_low": -0.3611111111111111,
+      "cost_per_extra_success": null,
+      "delta_cost": "-0.3010929944444444444444444444",
+      "delta_pass": {
+        "exact": "-1/18",
+        "float": -0.05555555555555555
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-36.1pp, +25.0pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "-$0.3011",
+        "delta_pass": "-5.6pp",
+        "verdict": "Inconclusive: cheaper, but the pass-rate change is within noise."
+      },
+      "shared_tasks": 18,
+      "verdict": "inconclusive"
+    },
+    {
+      "baseline": "anthropic/synthetic-model-a@medium [synthetic-gateway]",
+      "break_even_hours": "0.0027662532",
+      "candidate": "anthropic/synthetic-model-b@medium [synthetic-gateway]",
+      "ci_high": 0.6388888888888888,
+      "ci_low": 0.19444444444444445,
+      "cost_per_extra_success": "0.27662532",
+      "delta_cost": "0.11526055",
+      "delta_pass": {
+        "exact": "5/12",
+        "float": 0.4166666666666667
+      },
+      "display": {
+        "break_even": "<1 min",
+        "ci": "[+19.4pp, +63.9pp]",
+        "cost_per_extra_success": "+$0.28",
+        "delta_cost": "+$0.1153",
+        "delta_pass": "+41.7pp",
+        "verdict": "Trade-off: reliably better, at a higher cost."
+      },
+      "shared_tasks": 18,
+      "verdict": "trade_off"
+    },
+    {
+      "baseline": "anthropic/synthetic-model-c@high [synthetic-gateway]",
+      "break_even_hours": null,
+      "candidate": "anthropic/synthetic-model-b@medium [synthetic-gateway]",
+      "ci_high": 0.3888888888888889,
+      "ci_low": -0.16666666666666669,
+      "cost_per_extra_success": "-2.80664325",
+      "delta_cost": "-0.31184925",
+      "delta_pass": {
+        "exact": "1/9",
+        "float": 0.1111111111111111
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-16.7pp, +38.9pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "-$0.3118",
+        "delta_pass": "+11.1pp",
+        "verdict": "Inconclusive: cheaper, but the pass-rate change is within noise."
+      },
+      "shared_tasks": 18,
+      "verdict": "inconclusive"
+    },
+    {
+      "baseline": "anthropic/synthetic-model-c@medium [synthetic-gateway]",
+      "break_even_hours": null,
+      "candidate": "anthropic/synthetic-model-b@medium [synthetic-gateway]",
+      "ci_high": 0.6666666666666667,
+      "ci_low": 0.055555555555555546,
+      "cost_per_extra_success": "-0.5146129230769230769230769229",
+      "delta_cost": "-0.1858324444444444444444444444",
+      "delta_pass": {
+        "exact": "13/36",
+        "float": 0.3611111111111111
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[+5.6pp, +66.7pp]",
+        "cost_per_extra_success": "-$0.51",
+        "delta_cost": "-$0.1858",
+        "delta_pass": "+36.1pp",
+        "verdict": "Dominates: at least as cheap and reliably better."
+      },
+      "shared_tasks": 18,
+      "verdict": "dominates"
+    },
+    {
+      "baseline": "anthropic/synthetic-model-a@medium [synthetic-gateway]",
+      "break_even_hours": "0.01397813890909090909090909091",
+      "candidate": "anthropic/synthetic-model-c@high [synthetic-gateway]",
+      "ci_high": 0.5277777777777778,
+      "ci_low": 0.11111111111111109,
+      "cost_per_extra_success": "1.397813890909090909090909091",
+      "delta_cost": "0.4271098",
+      "delta_pass": {
+        "exact": "11/36",
+        "float": 0.3055555555555556
+      },
+      "display": {
+        "break_even": "1 min",
+        "ci": "[+11.1pp, +52.8pp]",
+        "cost_per_extra_success": "+$1.40",
+        "delta_cost": "+$0.4271",
+        "delta_pass": "+30.6pp",
+        "verdict": "Trade-off: reliably better, at a higher cost."
+      },
+      "shared_tasks": 18,
+      "verdict": "trade_off"
+    },
+    {
+      "baseline": "anthropic/synthetic-model-b@medium [synthetic-gateway]",
+      "break_even_hours": null,
+      "candidate": "anthropic/synthetic-model-c@high [synthetic-gateway]",
+      "ci_high": 0.16666666666666669,
+      "ci_low": -0.3888888888888889,
+      "cost_per_extra_success": null,
+      "delta_cost": "0.31184925",
+      "delta_pass": {
+        "exact": "-1/9",
+        "float": -0.1111111111111111
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-38.9pp, +16.7pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "+$0.3118",
+        "delta_pass": "-11.1pp",
+        "verdict": "Dominated: no cheaper and not reliably better."
+      },
+      "shared_tasks": 18,
+      "verdict": "dominated"
+    },
+    {
+      "baseline": "anthropic/synthetic-model-c@medium [synthetic-gateway]",
+      "break_even_hours": "0.005040672222222222222222222224",
+      "candidate": "anthropic/synthetic-model-c@high [synthetic-gateway]",
+      "ci_high": 0.44444444444444436,
+      "ci_low": 0.055555555555555546,
+      "cost_per_extra_success": "0.5040672222222222222222222224",
+      "delta_cost": "0.1260168055555555555555555556",
+      "delta_pass": {
+        "exact": "1/4",
+        "float": 0.25
+      },
+      "display": {
+        "break_even": "<1 min",
+        "ci": "[+5.6pp, +44.4pp]",
+        "cost_per_extra_success": "+$0.50",
+        "delta_cost": "+$0.1260",
+        "delta_pass": "+25.0pp",
+        "verdict": "Trade-off: reliably better, at a higher cost."
+      },
+      "shared_tasks": 18,
+      "verdict": "trade_off"
+    },
+    {
+      "baseline": "anthropic/synthetic-model-a@medium [synthetic-gateway]",
+      "break_even_hours": "0.05419673899999999999999999999",
+      "candidate": "anthropic/synthetic-model-c@medium [synthetic-gateway]",
+      "ci_high": 0.3888888888888889,
+      "ci_low": -0.25,
+      "cost_per_extra_success": "5.419673899999999999999999999",
+      "delta_cost": "0.3010929944444444444444444444",
+      "delta_pass": {
+        "exact": "1/18",
+        "float": 0.05555555555555555
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-25.0pp, +38.9pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "+$0.3011",
+        "delta_pass": "+5.6pp",
+        "verdict": "Dominated: no cheaper and not reliably better."
+      },
+      "shared_tasks": 18,
+      "verdict": "dominated"
+    },
+    {
+      "baseline": "anthropic/synthetic-model-b@medium [synthetic-gateway]",
+      "break_even_hours": null,
+      "candidate": "anthropic/synthetic-model-c@medium [synthetic-gateway]",
+      "ci_high": -0.055555555555555546,
+      "ci_low": -0.6388888888888888,
+      "cost_per_extra_success": null,
+      "delta_cost": "0.1858324444444444444444444444",
+      "delta_pass": {
+        "exact": "-13/36",
+        "float": -0.3611111111111111
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-63.9pp, -5.6pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "+$0.1858",
+        "delta_pass": "-36.1pp",
+        "verdict": "Dominated: no cheaper and not reliably better."
+      },
+      "shared_tasks": 18,
+      "verdict": "dominated"
+    },
+    {
+      "baseline": "anthropic/synthetic-model-c@high [synthetic-gateway]",
+      "break_even_hours": null,
+      "candidate": "anthropic/synthetic-model-c@medium [synthetic-gateway]",
+      "ci_high": -0.055555555555555546,
+      "ci_low": -0.44444444444444436,
+      "cost_per_extra_success": null,
+      "delta_cost": "-0.1260168055555555555555555556",
+      "delta_pass": {
+        "exact": "-1/4",
+        "float": -0.25
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-44.4pp, -5.6pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "-$0.1260",
+        "delta_pass": "-25.0pp",
+        "verdict": "Trade-off: reliably worse, at a lower cost."
+      },
+      "shared_tasks": 18,
+      "verdict": "trade_off"
+    },
+    {
+      "baseline": "anthropic/claude-opus-4-7@max [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "epoch/deepseek-v4-pro@max [swe_bench_verified]",
+      "ci_high": -0.026915113871635615,
+      "ci_low": -0.08902691511387165,
+      "cost_per_extra_success": null,
+      "delta_cost": "-2.001977605768115942028985507",
+      "delta_pass": {
+        "exact": "-4/69",
+        "float": -0.057971014492753624
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-8.9pp, -2.7pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "-$2.0020",
+        "delta_pass": "-5.8pp",
+        "verdict": "Trade-off: reliably worse, at a lower cost."
+      },
+      "shared_tasks": 483,
+      "verdict": "trade_off"
+    },
+    {
+      "baseline": "anthropic/claude-sonnet-4-6@default [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "epoch/deepseek-v4-pro@max [swe_bench_verified]",
+      "ci_high": 0.05590062111801243,
+      "ci_low": -0.008281573498964804,
+      "cost_per_extra_success": "-8.43835160300000000000000000",
+      "delta_cost": "-0.2096484870310559006211180124",
+      "delta_pass": {
+        "exact": "4/161",
+        "float": 0.024844720496894408
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-0.8pp, +5.6pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "-$0.2096",
+        "delta_pass": "+2.5pp",
+        "verdict": "Inconclusive: cheaper, but the pass-rate change is within noise."
+      },
+      "shared_tasks": 483,
+      "verdict": "inconclusive"
+    },
+    {
+      "baseline": "epoch/gemini-3.5-flash@high [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "epoch/deepseek-v4-pro@max [swe_bench_verified]",
+      "ci_high": 0.010351966873706004,
+      "ci_low": -0.047619047619047616,
+      "cost_per_extra_success": null,
+      "delta_cost": "-0.5009267457267080745341614907",
+      "delta_pass": {
+        "exact": "-3/161",
+        "float": -0.018633540372670808
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-4.8pp, +1.0pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "-$0.5009",
+        "delta_pass": "-1.9pp",
+        "verdict": "Inconclusive: cheaper, but the pass-rate change is within noise."
+      },
+      "shared_tasks": 483,
+      "verdict": "inconclusive"
+    },
+    {
+      "baseline": "epoch/qwen3.7-max@default [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "epoch/deepseek-v4-pro@max [swe_bench_verified]",
+      "ci_high": 0.02898550724637681,
+      "ci_low": -0.024844720496894408,
+      "cost_per_extra_success": "-150.9688463485000000000000000",
+      "delta_cost": "-0.3125648992722567287784679089",
+      "delta_pass": {
+        "exact": "1/483",
+        "float": 0.002070393374741201
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-2.5pp, +2.9pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "-$0.3126",
+        "delta_pass": "+0.2pp",
+        "verdict": "Inconclusive: cheaper, but the pass-rate change is within noise."
+      },
+      "shared_tasks": 483,
+      "verdict": "inconclusive"
+    },
+    {
+      "baseline": "openai/gpt-5-2025-08-07@high [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "epoch/deepseek-v4-pro@max [swe_bench_verified]",
+      "ci_high": 0.07453416149068323,
+      "ci_low": 0.008281573498964804,
+      "cost_per_extra_success": "-19.6392816293000000000000000",
+      "delta_cost": "-0.8132207713995859213250517598",
+      "delta_pass": {
+        "exact": "20/483",
+        "float": 0.041407867494824016
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[+0.8pp, +7.5pp]",
+        "cost_per_extra_success": "-$19.64",
+        "delta_cost": "-$0.8132",
+        "delta_pass": "+4.1pp",
+        "verdict": "Dominates: at least as cheap and reliably better."
+      },
+      "shared_tasks": 483,
+      "verdict": "dominates"
+    },
+    {
+      "baseline": "openai/gpt-5-2025-08-07@medium [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "epoch/deepseek-v4-pro@max [swe_bench_verified]",
+      "ci_high": 0.09730848861283643,
+      "ci_low": 0.026915113871635615,
+      "cost_per_extra_success": "-6.219141744533333333333333333",
+      "delta_cost": "-0.3862820959337474120082815735",
+      "delta_pass": {
+        "exact": "10/161",
+        "float": 0.062111801242236024
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[+2.7pp, +9.7pp]",
+        "cost_per_extra_success": "-$6.22",
+        "delta_cost": "-$0.3863",
+        "delta_pass": "+6.2pp",
+        "verdict": "Dominates: at least as cheap and reliably better."
+      },
+      "shared_tasks": 483,
+      "verdict": "dominates"
+    },
+    {
+      "baseline": "openai/gpt-5.4-2026-03-05@high [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "epoch/deepseek-v4-pro@max [swe_bench_verified]",
+      "ci_high": 0.041407867494824016,
+      "ci_low": -0.024844720496894408,
+      "cost_per_extra_success": "-69.9759693340000000000000000",
+      "delta_cost": "-0.5795111332008281573498964803",
+      "delta_pass": {
+        "exact": "4/483",
+        "float": 0.008281573498964804
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-2.5pp, +4.1pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "-$0.5795",
+        "delta_pass": "+0.8pp",
+        "verdict": "Inconclusive: cheaper, but the pass-rate change is within noise."
+      },
+      "shared_tasks": 483,
+      "verdict": "inconclusive"
+    },
+    {
+      "baseline": "anthropic/claude-opus-4-7@max [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "epoch/gemini-3.5-flash@high [swe_bench_verified]",
+      "ci_high": -0.010330578512396695,
+      "ci_low": -0.07231404958677685,
+      "cost_per_extra_success": null,
+      "delta_cost": "-1.504409827479338842975206612",
+      "delta_pass": {
+        "exact": "-5/121",
+        "float": -0.04132231404958678
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-7.2pp, -1.0pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "-$1.5044",
+        "delta_pass": "-4.1pp",
+        "verdict": "Trade-off: reliably worse, at a lower cost."
+      },
+      "shared_tasks": 484,
+      "verdict": "trade_off"
+    },
+    {
+      "baseline": "anthropic/claude-sonnet-4-6@default [swe_bench_verified]",
+      "break_even_hours": "0.07051453485000000000000000",
+      "candidate": "epoch/gemini-3.5-flash@high [swe_bench_verified]",
+      "ci_high": 0.0743801652892562,
+      "ci_low": 0.008264462809917356,
+      "cost_per_extra_success": "7.05145348500000000000000000",
+      "delta_cost": "0.2913823754132231404958677686",
+      "delta_pass": {
+        "exact": "5/121",
+        "float": 0.04132231404958678
+      },
+      "display": {
+        "break_even": "4 min",
+        "ci": "[+0.8pp, +7.4pp]",
+        "cost_per_extra_success": "+$7.05",
+        "delta_cost": "+$0.2914",
+        "delta_pass": "+4.1pp",
+        "verdict": "Trade-off: reliably better, at a higher cost."
+      },
+      "shared_tasks": 484,
+      "verdict": "trade_off"
+    },
+    {
+      "baseline": "epoch/deepseek-v4-pro@max [swe_bench_verified]",
+      "break_even_hours": "0.2688306868733333333333333333",
+      "candidate": "epoch/gemini-3.5-flash@high [swe_bench_verified]",
+      "ci_high": 0.047619047619047616,
+      "ci_low": -0.010351966873706004,
+      "cost_per_extra_success": "26.88306868733333333333333333",
+      "delta_cost": "0.5009267457267080745341614907",
+      "delta_pass": {
+        "exact": "3/161",
+        "float": 0.018633540372670808
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-1.0pp, +4.8pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "+$0.5009",
+        "delta_pass": "+1.9pp",
+        "verdict": "Dominated: no cheaper and not reliably better."
+      },
+      "shared_tasks": 483,
+      "verdict": "dominated"
+    },
+    {
+      "baseline": "epoch/qwen3.7-max@default [swe_bench_verified]",
+      "break_even_hours": "0.09085851822875000000000000",
+      "candidate": "epoch/gemini-3.5-flash@high [swe_bench_verified]",
+      "ci_high": 0.049586776859504134,
+      "ci_low": -0.008264462809917356,
+      "cost_per_extra_success": "9.08585182287500000000000000",
+      "delta_cost": "0.1877242112164256198347107438",
+      "delta_pass": {
+        "exact": "5/242",
+        "float": 0.02066115702479339
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-0.8pp, +5.0pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "+$0.1877",
+        "delta_pass": "+2.1pp",
+        "verdict": "Dominated: no cheaper and not reliably better."
+      },
+      "shared_tasks": 484,
+      "verdict": "dominated"
+    },
+    {
+      "baseline": "openai/gpt-5-2025-08-07@high [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "epoch/gemini-3.5-flash@high [swe_bench_verified]",
+      "ci_high": 0.08884297520661157,
+      "ci_low": 0.02685950413223141,
+      "cost_per_extra_success": "-5.401607812500000000000000001",
+      "delta_cost": "-0.3124897081611570247933884298",
+      "delta_pass": {
+        "exact": "7/121",
+        "float": 0.05785123966942149
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[+2.7pp, +8.9pp]",
+        "cost_per_extra_success": "-$5.40",
+        "delta_cost": "-$0.3125",
+        "delta_pass": "+5.8pp",
+        "verdict": "Dominates: at least as cheap and reliably better."
+      },
+      "shared_tasks": 484,
+      "verdict": "dominates"
+    },
+    {
+      "baseline": "openai/gpt-5-2025-08-07@medium [swe_bench_verified]",
+      "break_even_hours": "0.01470356032894736842105263157",
+      "candidate": "epoch/gemini-3.5-flash@high [swe_bench_verified]",
+      "ci_high": 0.11363636363636362,
+      "ci_low": 0.04338842975206612,
+      "cost_per_extra_success": "1.470356032894736842105263157",
+      "delta_cost": "0.1154411761363636363636363636",
+      "delta_pass": {
+        "exact": "19/242",
+        "float": 0.07851239669421488
+      },
+      "display": {
+        "break_even": "1 min",
+        "ci": "[+4.3pp, +11.4pp]",
+        "cost_per_extra_success": "+$1.47",
+        "delta_cost": "+$0.1154",
+        "delta_pass": "+7.9pp",
+        "verdict": "Trade-off: reliably better, at a higher cost."
+      },
+      "shared_tasks": 484,
+      "verdict": "trade_off"
+    },
+    {
+      "baseline": "openai/gpt-5.4-2026-03-05@high [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "epoch/gemini-3.5-flash@high [swe_bench_verified]",
+      "ci_high": 0.05578512396694215,
+      "ci_low": -0.006198347107438017,
+      "cost_per_extra_success": "-3.374994958333333333333333333",
+      "delta_cost": "-0.08367756095041322314049586777",
+      "delta_pass": {
+        "exact": "3/121",
+        "float": 0.024793388429752067
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-0.6pp, +5.6pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "-$0.0837",
+        "delta_pass": "+2.5pp",
+        "verdict": "Inconclusive: cheaper, but the pass-rate change is within noise."
+      },
+      "shared_tasks": 484,
+      "verdict": "inconclusive"
+    },
+    {
+      "baseline": "anthropic/claude-opus-4-7@max [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "epoch/qwen3.7-max@default [swe_bench_verified]",
+      "ci_high": -0.030991735537190084,
+      "ci_low": -0.09504132231404958,
+      "cost_per_extra_success": null,
+      "delta_cost": "-1.692134038695764462809917355",
+      "delta_pass": {
+        "exact": "-15/242",
+        "float": -0.06198347107438017
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-9.5pp, -3.1pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "-$1.6921",
+        "delta_pass": "-6.2pp",
+        "verdict": "Trade-off: reliably worse, at a lower cost."
+      },
+      "shared_tasks": 484,
+      "verdict": "trade_off"
+    },
+    {
+      "baseline": "anthropic/claude-sonnet-4-6@default [swe_bench_verified]",
+      "break_even_hours": "0.05017055147125000000000000",
+      "candidate": "epoch/qwen3.7-max@default [swe_bench_verified]",
+      "ci_high": 0.049586776859504134,
+      "ci_low": -0.010330578512396695,
+      "cost_per_extra_success": "5.01705514712500000000000000",
+      "delta_cost": "0.1036581641967975206611570248",
+      "delta_pass": {
+        "exact": "5/242",
+        "float": 0.02066115702479339
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-1.0pp, +5.0pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "+$0.1037",
+        "delta_pass": "+2.1pp",
+        "verdict": "Dominated: no cheaper and not reliably better."
+      },
+      "shared_tasks": 484,
+      "verdict": "dominated"
+    },
+    {
+      "baseline": "epoch/deepseek-v4-pro@max [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "epoch/qwen3.7-max@default [swe_bench_verified]",
+      "ci_high": 0.024844720496894408,
+      "ci_low": -0.02898550724637681,
+      "cost_per_extra_success": null,
+      "delta_cost": "0.3125648992722567287784679089",
+      "delta_pass": {
+        "exact": "-1/483",
+        "float": -0.002070393374741201
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-2.9pp, +2.5pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "+$0.3126",
+        "delta_pass": "-0.2pp",
+        "verdict": "Dominated: no cheaper and not reliably better."
+      },
+      "shared_tasks": 483,
+      "verdict": "dominated"
+    },
+    {
+      "baseline": "epoch/gemini-3.5-flash@high [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "epoch/qwen3.7-max@default [swe_bench_verified]",
+      "ci_high": 0.008264462809917356,
+      "ci_low": -0.049586776859504134,
+      "cost_per_extra_success": null,
+      "delta_cost": "-0.1877242112164256198347107438",
+      "delta_pass": {
+        "exact": "-5/242",
+        "float": -0.02066115702479339
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-5.0pp, +0.8pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "-$0.1877",
+        "delta_pass": "-2.1pp",
+        "verdict": "Inconclusive: cheaper, but the pass-rate change is within noise."
+      },
+      "shared_tasks": 484,
+      "verdict": "inconclusive"
+    },
+    {
+      "baseline": "openai/gpt-5-2025-08-07@high [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "epoch/qwen3.7-max@default [swe_bench_verified]",
+      "ci_high": 0.06616735537190084,
+      "ci_low": 0.008264462809917356,
+      "cost_per_extra_success": "-13.45019649881944444444444444",
+      "delta_cost": "-0.5002139193775826446280991736",
+      "delta_pass": {
+        "exact": "9/242",
+        "float": 0.0371900826446281
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[+0.8pp, +6.6pp]",
+        "cost_per_extra_success": "-$13.45",
+        "delta_cost": "-$0.5002",
+        "delta_pass": "+3.7pp",
+        "verdict": "Dominates: at least as cheap and reliably better."
+      },
+      "shared_tasks": 484,
+      "verdict": "dominates"
+    },
+    {
+      "baseline": "openai/gpt-5-2025-08-07@medium [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "epoch/qwen3.7-max@default [swe_bench_verified]",
+      "ci_high": 0.09090909090909091,
+      "ci_low": 0.02685950413223141,
+      "cost_per_extra_success": "-1.249463892098214285714285714",
+      "delta_cost": "-0.07228303508006198347107438017",
+      "delta_pass": {
+        "exact": "7/121",
+        "float": 0.05785123966942149
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[+2.7pp, +9.1pp]",
+        "cost_per_extra_success": "-$1.25",
+        "delta_cost": "-$0.0723",
+        "delta_pass": "+5.8pp",
+        "verdict": "Dominates: at least as cheap and reliably better."
+      },
+      "shared_tasks": 484,
+      "verdict": "dominates"
+    },
+    {
+      "baseline": "openai/gpt-5.4-2026-03-05@high [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "epoch/qwen3.7-max@default [swe_bench_verified]",
+      "ci_high": 0.0371900826446281,
+      "ci_low": -0.028925619834710748,
+      "cost_per_extra_success": "-65.67922886437500000000000001",
+      "delta_cost": "-0.2714017721668388429752066116",
+      "delta_pass": {
+        "exact": "1/242",
+        "float": 0.004132231404958678
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-2.9pp, +3.7pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "-$0.2714",
+        "delta_pass": "+0.4pp",
+        "verdict": "Inconclusive: cheaper, but the pass-rate change is within noise."
+      },
+      "shared_tasks": 484,
+      "verdict": "inconclusive"
+    },
+    {
+      "baseline": "anthropic/claude-opus-4-7@max [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "openai/gpt-5-2025-08-07@high [swe_bench_verified]",
+      "ci_high": -0.06404958677685949,
+      "ci_low": -0.13429752066115702,
+      "cost_per_extra_success": null,
+      "delta_cost": "-1.191920119318181818181818182",
+      "delta_pass": {
+        "exact": "-12/121",
+        "float": -0.09917355371900827
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-13.4pp, -6.4pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "-$1.1919",
+        "delta_pass": "-9.9pp",
+        "verdict": "Trade-off: reliably worse, at a lower cost."
+      },
+      "shared_tasks": 484,
+      "verdict": "trade_off"
+    },
+    {
+      "baseline": "anthropic/claude-sonnet-4-6@default [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "openai/gpt-5-2025-08-07@high [swe_bench_verified]",
+      "ci_high": 0.014462809917355374,
+      "ci_low": -0.049586776859504134,
+      "cost_per_extra_success": null,
+      "delta_cost": "0.6038720835743801652892561983",
+      "delta_pass": {
+        "exact": "-2/121",
+        "float": -0.01652892561983471
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-5.0pp, +1.4pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "+$0.6039",
+        "delta_pass": "-1.7pp",
+        "verdict": "Dominated: no cheaper and not reliably better."
+      },
+      "shared_tasks": 484,
+      "verdict": "dominated"
+    },
+    {
+      "baseline": "epoch/deepseek-v4-pro@max [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "openai/gpt-5-2025-08-07@high [swe_bench_verified]",
+      "ci_high": -0.008281573498964804,
+      "ci_low": -0.07453416149068323,
+      "cost_per_extra_success": null,
+      "delta_cost": "0.8132207713995859213250517598",
+      "delta_pass": {
+        "exact": "-20/483",
+        "float": -0.041407867494824016
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-7.5pp, -0.8pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "+$0.8132",
+        "delta_pass": "-4.1pp",
+        "verdict": "Dominated: no cheaper and not reliably better."
+      },
+      "shared_tasks": 483,
+      "verdict": "dominated"
+    },
+    {
+      "baseline": "epoch/gemini-3.5-flash@high [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "openai/gpt-5-2025-08-07@high [swe_bench_verified]",
+      "ci_high": -0.02685950413223141,
+      "ci_low": -0.08884297520661157,
+      "cost_per_extra_success": null,
+      "delta_cost": "0.3124897081611570247933884298",
+      "delta_pass": {
+        "exact": "-7/121",
+        "float": -0.05785123966942149
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-8.9pp, -2.7pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "+$0.3125",
+        "delta_pass": "-5.8pp",
+        "verdict": "Dominated: no cheaper and not reliably better."
+      },
+      "shared_tasks": 484,
+      "verdict": "dominated"
+    },
+    {
+      "baseline": "epoch/qwen3.7-max@default [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "openai/gpt-5-2025-08-07@high [swe_bench_verified]",
+      "ci_high": -0.008264462809917356,
+      "ci_low": -0.06611570247933884,
+      "cost_per_extra_success": null,
+      "delta_cost": "0.5002139193775826446280991736",
+      "delta_pass": {
+        "exact": "-9/242",
+        "float": -0.0371900826446281
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-6.6pp, -0.8pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "+$0.5002",
+        "delta_pass": "-3.7pp",
+        "verdict": "Dominated: no cheaper and not reliably better."
+      },
+      "shared_tasks": 484,
+      "verdict": "dominated"
+    },
+    {
+      "baseline": "openai/gpt-5-2025-08-07@medium [swe_bench_verified]",
+      "break_even_hours": "0.2071185480000000000000000",
+      "candidate": "openai/gpt-5-2025-08-07@high [swe_bench_verified]",
+      "ci_high": 0.05165289256198348,
+      "ci_low": -0.008264462809917356,
+      "cost_per_extra_success": "20.7118548000000000000000000",
+      "delta_cost": "0.4279308842975206611570247934",
+      "delta_pass": {
+        "exact": "5/242",
+        "float": 0.02066115702479339
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-0.8pp, +5.2pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "+$0.4279",
+        "delta_pass": "+2.1pp",
+        "verdict": "Dominated: no cheaper and not reliably better."
+      },
+      "shared_tasks": 484,
+      "verdict": "dominated"
+    },
+    {
+      "baseline": "openai/gpt-5.4-2026-03-05@high [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "openai/gpt-5-2025-08-07@high [swe_bench_verified]",
+      "ci_high": 0.0,
+      "ci_low": -0.06611570247933884,
+      "cost_per_extra_success": null,
+      "delta_cost": "0.2288121472107438016528925620",
+      "delta_pass": {
+        "exact": "-4/121",
+        "float": -0.03305785123966942
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-6.6pp, +0.0pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "+$0.2288",
+        "delta_pass": "-3.3pp",
+        "verdict": "Dominated: no cheaper and not reliably better."
+      },
+      "shared_tasks": 484,
+      "verdict": "dominated"
+    },
+    {
+      "baseline": "anthropic/claude-opus-4-7@max [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "openai/gpt-5-2025-08-07@medium [swe_bench_verified]",
+      "ci_high": -0.08471074380165289,
+      "ci_low": -0.15702479338842973,
+      "cost_per_extra_success": null,
+      "delta_cost": "-1.619851003615702479338842975",
+      "delta_pass": {
+        "exact": "-29/242",
+        "float": -0.11983471074380166
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-15.7pp, -8.5pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "-$1.6199",
+        "delta_pass": "-12.0pp",
+        "verdict": "Trade-off: reliably worse, at a lower cost."
+      },
+      "shared_tasks": 484,
+      "verdict": "trade_off"
+    },
+    {
+      "baseline": "anthropic/claude-sonnet-4-6@default [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "openai/gpt-5-2025-08-07@medium [swe_bench_verified]",
+      "ci_high": -0.004132231404958678,
+      "ci_low": -0.07024793388429752,
+      "cost_per_extra_success": null,
+      "delta_cost": "0.1759411992768595041322314050",
+      "delta_pass": {
+        "exact": "-9/242",
+        "float": -0.0371900826446281
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-7.0pp, -0.4pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "+$0.1759",
+        "delta_pass": "-3.7pp",
+        "verdict": "Dominated: no cheaper and not reliably better."
+      },
+      "shared_tasks": 484,
+      "verdict": "dominated"
+    },
+    {
+      "baseline": "epoch/deepseek-v4-pro@max [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "openai/gpt-5-2025-08-07@medium [swe_bench_verified]",
+      "ci_high": -0.026915113871635615,
+      "ci_low": -0.09730848861283643,
+      "cost_per_extra_success": null,
+      "delta_cost": "0.3862820959337474120082815735",
+      "delta_pass": {
+        "exact": "-10/161",
+        "float": -0.062111801242236024
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-9.7pp, -2.7pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "+$0.3863",
+        "delta_pass": "-6.2pp",
+        "verdict": "Dominated: no cheaper and not reliably better."
+      },
+      "shared_tasks": 483,
+      "verdict": "dominated"
+    },
+    {
+      "baseline": "epoch/gemini-3.5-flash@high [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "openai/gpt-5-2025-08-07@medium [swe_bench_verified]",
+      "ci_high": -0.045402892561983474,
+      "ci_low": -0.11363636363636362,
+      "cost_per_extra_success": null,
+      "delta_cost": "-0.1154411761363636363636363636",
+      "delta_pass": {
+        "exact": "-19/242",
+        "float": -0.07851239669421488
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-11.4pp, -4.5pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "-$0.1154",
+        "delta_pass": "-7.9pp",
+        "verdict": "Trade-off: reliably worse, at a lower cost."
+      },
+      "shared_tasks": 484,
+      "verdict": "trade_off"
+    },
+    {
+      "baseline": "epoch/qwen3.7-max@default [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "openai/gpt-5-2025-08-07@medium [swe_bench_verified]",
+      "ci_high": -0.024793388429752067,
+      "ci_low": -0.09090909090909091,
+      "cost_per_extra_success": null,
+      "delta_cost": "0.07228303508006198347107438017",
+      "delta_pass": {
+        "exact": "-7/121",
+        "float": -0.05785123966942149
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-9.1pp, -2.5pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "+$0.0723",
+        "delta_pass": "-5.8pp",
+        "verdict": "Dominated: no cheaper and not reliably better."
+      },
+      "shared_tasks": 484,
+      "verdict": "dominated"
+    },
+    {
+      "baseline": "openai/gpt-5-2025-08-07@high [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "openai/gpt-5-2025-08-07@medium [swe_bench_verified]",
+      "ci_high": 0.008264462809917356,
+      "ci_low": -0.049586776859504134,
+      "cost_per_extra_success": null,
+      "delta_cost": "-0.4279308842975206611570247934",
+      "delta_pass": {
+        "exact": "-5/242",
+        "float": -0.02066115702479339
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-5.0pp, +0.8pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "-$0.4279",
+        "delta_pass": "-2.1pp",
+        "verdict": "Inconclusive: cheaper, but the pass-rate change is within noise."
+      },
+      "shared_tasks": 484,
+      "verdict": "inconclusive"
+    },
+    {
+      "baseline": "openai/gpt-5.4-2026-03-05@high [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "openai/gpt-5-2025-08-07@medium [swe_bench_verified]",
+      "ci_high": -0.02066115702479339,
+      "ci_low": -0.08677685950413223,
+      "cost_per_extra_success": null,
+      "delta_cost": "-0.1991187370867768595041322314",
+      "delta_pass": {
+        "exact": "-13/242",
+        "float": -0.05371900826446281
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-8.7pp, -2.1pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "-$0.1991",
+        "delta_pass": "-5.4pp",
+        "verdict": "Trade-off: reliably worse, at a lower cost."
+      },
+      "shared_tasks": 484,
+      "verdict": "trade_off"
+    },
+    {
+      "baseline": "anthropic/claude-opus-4-7@max [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "openai/gpt-5.4-2026-03-05@high [swe_bench_verified]",
+      "ci_high": -0.03305785123966942,
+      "ci_low": -0.09917355371900827,
+      "cost_per_extra_success": null,
+      "delta_cost": "-1.420732266528925619834710744",
+      "delta_pass": {
+        "exact": "-8/121",
+        "float": -0.06611570247933884
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-9.9pp, -3.3pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "-$1.4207",
+        "delta_pass": "-6.6pp",
+        "verdict": "Trade-off: reliably worse, at a lower cost."
+      },
+      "shared_tasks": 484,
+      "verdict": "trade_off"
+    },
+    {
+      "baseline": "anthropic/claude-sonnet-4-6@default [swe_bench_verified]",
+      "break_even_hours": "0.22691126150000000000000000",
+      "candidate": "openai/gpt-5.4-2026-03-05@high [swe_bench_verified]",
+      "ci_high": 0.05165289256198348,
+      "ci_low": -0.01859504132231405,
+      "cost_per_extra_success": "22.69112615000000000000000000",
+      "delta_cost": "0.3750599363636363636363636364",
+      "delta_pass": {
+        "exact": "2/121",
+        "float": 0.01652892561983471
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-1.9pp, +5.2pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "+$0.3751",
+        "delta_pass": "+1.7pp",
+        "verdict": "Dominated: no cheaper and not reliably better."
+      },
+      "shared_tasks": 484,
+      "verdict": "dominated"
+    },
+    {
+      "baseline": "epoch/deepseek-v4-pro@max [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "openai/gpt-5.4-2026-03-05@high [swe_bench_verified]",
+      "ci_high": 0.024844720496894408,
+      "ci_low": -0.041407867494824016,
+      "cost_per_extra_success": null,
+      "delta_cost": "0.5795111332008281573498964803",
+      "delta_pass": {
+        "exact": "-4/483",
+        "float": -0.008281573498964804
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-4.1pp, +2.5pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "+$0.5795",
+        "delta_pass": "-0.8pp",
+        "verdict": "Dominated: no cheaper and not reliably better."
+      },
+      "shared_tasks": 483,
+      "verdict": "dominated"
+    },
+    {
+      "baseline": "epoch/gemini-3.5-flash@high [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "openai/gpt-5.4-2026-03-05@high [swe_bench_verified]",
+      "ci_high": 0.006198347107438017,
+      "ci_low": -0.05578512396694215,
+      "cost_per_extra_success": null,
+      "delta_cost": "0.08367756095041322314049586777",
+      "delta_pass": {
+        "exact": "-3/121",
+        "float": -0.024793388429752067
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-5.6pp, +0.6pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "+$0.0837",
+        "delta_pass": "-2.5pp",
+        "verdict": "Dominated: no cheaper and not reliably better."
+      },
+      "shared_tasks": 484,
+      "verdict": "dominated"
+    },
+    {
+      "baseline": "epoch/qwen3.7-max@default [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "openai/gpt-5.4-2026-03-05@high [swe_bench_verified]",
+      "ci_high": 0.028925619834710748,
+      "ci_low": -0.0371900826446281,
+      "cost_per_extra_success": null,
+      "delta_cost": "0.2714017721668388429752066116",
+      "delta_pass": {
+        "exact": "-1/242",
+        "float": -0.004132231404958678
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[-3.7pp, +2.9pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "+$0.2714",
+        "delta_pass": "-0.4pp",
+        "verdict": "Dominated: no cheaper and not reliably better."
+      },
+      "shared_tasks": 484,
+      "verdict": "dominated"
+    },
+    {
+      "baseline": "openai/gpt-5-2025-08-07@high [swe_bench_verified]",
+      "break_even_hours": null,
+      "candidate": "openai/gpt-5.4-2026-03-05@high [swe_bench_verified]",
+      "ci_high": 0.06611570247933884,
+      "ci_low": 0.0,
+      "cost_per_extra_success": "-6.92156745312500000000000000",
+      "delta_cost": "-0.2288121472107438016528925620",
+      "delta_pass": {
+        "exact": "4/121",
+        "float": 0.03305785123966942
+      },
+      "display": {
+        "break_even": null,
+        "ci": "[+0.0pp, +6.6pp]",
+        "cost_per_extra_success": null,
+        "delta_cost": "-$0.2288",
+        "delta_pass": "+3.3pp",
+        "verdict": "Inconclusive: cheaper, but the pass-rate change is within noise."
+      },
+      "shared_tasks": 484,
+      "verdict": "inconclusive"
+    },
+    {
+      "baseline": "openai/gpt-5-2025-08-07@medium [swe_bench_verified]",
+      "break_even_hours": "0.03706671875000000000000000",
+      "candidate": "openai/gpt-5.4-2026-03-05@high [swe_bench_verified]",
+      "ci_high": 0.08884297520661157,
+      "ci_low": 0.01859504132231405,
+      "cost_per_extra_success": "3.70667187500000000000000000",
+      "delta_cost": "0.1991187370867768595041322314",
+      "delta_pass": {
+        "exact": "13/242",
+        "float": 0.05371900826446281
+      },
+      "display": {
+        "break_even": "2 min",
+        "ci": "[+1.9pp, +8.9pp]",
+        "cost_per_extra_success": "+$3.71",
+        "delta_cost": "+$0.1991",
+        "delta_pass": "+5.4pp",
+        "verdict": "Trade-off: reliably better, at a higher cost."
+      },
+      "shared_tasks": 484,
+      "verdict": "trade_off"
+    }
+  ],
+  "quarantine_counts": {
+    "token_identity": 1,
+    "unscored": 2
+  },
+  "resamples": 10000,
+  "schema_version": 3,
+  "seed": 20261204
+}

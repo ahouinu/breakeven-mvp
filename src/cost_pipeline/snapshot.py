@@ -118,9 +118,10 @@ def _pp(value: Fraction | float) -> str:
 
 
 def _break_even(hours: Decimal) -> str:
-    """Minutes under an hour, else hours to one decimal place."""
+    """Whole minutes under an hour, else hours to one decimal place."""
     if hours < 1:
-        return f"{(hours * 60).quantize(Decimal(1), rounding=ROUND_HALF_EVEN)} min"
+        minutes = (hours * 60).quantize(Decimal(1), rounding=ROUND_HALF_EVEN)
+        return "<1 min" if minutes < 1 else f"{minutes} min"
     return f"{hours.quantize(Decimal('0.1'), rounding=ROUND_HALF_EVEN)} h"
 
 
@@ -132,7 +133,7 @@ def _config_display(c: ConfigSummary) -> dict[str, Any]:
         "price": str(c.basis) if c.priced else f"unpriced ({c.unpriced_reason})",
         "plot": None
         if c.cost_per_task is None
-        else {"x": float(c.cost_per_task), "y": float(c.pass_rate)},
+        else {"x": float(c.cost_per_task), "y": float(c.pass_rate * 100)},
     }
 
 
@@ -217,7 +218,8 @@ def build_snapshot(result: PipelineResult, inputs: SnapshotInputs) -> dict[str, 
         "inputs": describe_inputs(inputs),
         "seed": result.seed,
         "resamples": result.resamples,
-        "bands_usd_per_hour": dict(BANDS),
+        # A list, so the page keeps the report's band order under sort_keys.
+        "bands": [{"name": name, "usd_per_hour": rate} for name, rate in BANDS.items()],
         "baselines": result.baselines,
         "headline": _headline(result),
         "configs": configs,

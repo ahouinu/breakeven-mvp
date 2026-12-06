@@ -96,3 +96,4 @@ def test_cost_per_extra_success_shows_only_when_the_ci_lower_bound_is_above_zero
 def test_break_even_is_minutes_under_an_hour() -> None:
     assert _pair_display(_pair(0.01, "0.25"))["break_even"] == {"ops": "15 min"}
     assert _pair_display(_pair(0.01, "1.25"))["break_even"] == {"ops": "1.2 h"}
+    assert _pair_display(_pair(0.01, "0.001"))["break_even"] == {"ops": "<1 min"}

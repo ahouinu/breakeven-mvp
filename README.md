@@ -51,6 +51,15 @@ mise run pipeline -- --input <evals.jsonl|csv> --overrides <yaml> --out <dir> --
 
 With no arguments, it runs the committed Epoch fixture plus the synthetic private eval.
 
+`--format` picks the report style. `auto`, the default, gives Rich tables on a terminal and plain text when stdout is piped or `NO_COLOR`, `TERM=dumb` or `CI` is set. `plain` is the stable format for agents and scripts; `rich` forces tables. Status lines go to stderr.
+
+```bash
+mise run pipeline | cat                 # plain text
+mise run pipeline -- --format rich      # Rich tables
+```
+
+`cost-pipeline browse` (same input options) opens a small terminal UI: select a config row to make it the baseline and see its pairs; `q` quits.
+
 ## Outputs
 
 - **CLI report**: per-config pass rate and cost metrics, pair verdicts against a chosen baseline, quarantine counts and reasons, unpriced configs, applied overrides, and pricing caveats.

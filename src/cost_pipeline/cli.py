@@ -1,12 +1,19 @@
 """Command-line entry point."""
 
+import os
+import sys
+from collections.abc import Mapping
+from enum import StrEnum
 from itertools import chain
 from pathlib import Path
-from typing import Annotated
+from typing import TYPE_CHECKING, Annotated
 
 import typer
 
 from cost_pipeline.analysis.compare import DEFAULT_RESAMPLES
+
+if TYPE_CHECKING:
+    from cost_pipeline.analysis.aggregate import PipelineResult
 
 app = typer.Typer(no_args_is_help=True, help=__doc__)
 
@@ -18,43 +25,62 @@ DEFAULT_SEED = 20261204
 """Fixed so two default runs agree. The pinned catalogue's date, for want of a better number."""
 
 
-@app.command()
-def run(
-    input: Annotated[
-        Path,
-        typer.Option(
-            help="Private eval, .jsonl or .csv. Replaces the synthetic example; the "
-            "Epoch fixture is always read."
-        ),
-    ] = DEFAULT_PRIVATE,
-    overrides: Annotated[Path, typer.Option(help="Price overrides YAML.")] = DEFAULT_OVERRIDES,
-    out: Annotated[Path, typer.Option(help="Output directory.")] = Path("out"),
-    seed: Annotated[int, typer.Option(help="Bootstrap seed.")] = DEFAULT_SEED,
-    baseline: Annotated[
-        str | None,
-        typer.Option(
-            help="Config label to compare against. Default: in each scenario, the priced "
-            "config with the lowest cost per task. A label replaces its own scenario's default."
-        ),
-    ] = None,
-    resamples: Annotated[
-        int, typer.Option(hidden=True, help="Bootstrap resamples per pair (tests only).")
-    ] = DEFAULT_RESAMPLES,
-) -> None:
-    """Run the pipeline: extract, validate, price, aggregate, compare, report."""
+class Format(StrEnum):
+    AUTO = "auto"
+    PLAIN = "plain"
+    RICH = "rich"
+
+
+def resolve_format(requested: Format, *, isatty: bool, env: Mapping[str, str]) -> Format:
+    """`auto` is rich only on a TTY with none of NO_COLOR, TERM=dumb or CI set; else plain."""
+    if requested is not Format.AUTO:
+        return requested
+    plain_env = "NO_COLOR" in env or env.get("TERM") == "dumb" or "CI" in env
+    return Format.RICH if isatty and not plain_env else Format.PLAIN
+
+
+InputOpt = Annotated[
+    Path,
+    typer.Option(
+        "--input",
+        help="Private eval, .jsonl or .csv. Replaces the synthetic example; the "
+        "Epoch fixture is always read.",
+    ),
+]
+OverridesOpt = Annotated[Path, typer.Option(help="Price overrides YAML.")]
+SeedOpt = Annotated[int, typer.Option(help="Bootstrap seed.")]
+BaselineOpt = Annotated[
+    str | None,
+    typer.Option(
+        help="Config label to compare against. Default: in each scenario, the priced "
+        "config with the lowest cost per task. A label replaces its own scenario's default."
+    ),
+]
+ResamplesOpt = Annotated[
+    int, typer.Option(hidden=True, help="Bootstrap resamples per pair (tests only).")
+]
+
+
+def _status(message: str) -> None:
+    typer.echo(message, err=True)
+
+
+def compute(
+    private: Path, overrides: Path, seed: int, baseline: str | None, resamples: int
+) -> PipelineResult:
+    """Extract, validate, price, aggregate and compare. Every renderer reads this one result."""
     from cost_pipeline.analysis.aggregate import UnknownBaselineError, aggregate
-    from cost_pipeline.analysis.validate import validate, write_quarantine
+    from cost_pipeline.analysis.validate import validate
     from cost_pipeline.ingest.epoch import EpochAdapter
     from cost_pipeline.ingest.private import PrivateAdapter
     from cost_pipeline.pricing.catalogue import DEFAULT_CATALOGUE, load_catalogue
     from cost_pipeline.pricing.overrides import load_overrides
-    from cost_pipeline.report import render
 
-    items = chain(EpochAdapter().read(EPOCH_FIXTURE), PrivateAdapter().read(input))
-    validated = validate(items)
+    _status(f"Comparing configs ({resamples} bootstrap resamples per pair, seed {seed})...")
+    items = chain(EpochAdapter().read(EPOCH_FIXTURE), PrivateAdapter().read(private))
     try:
-        result = aggregate(
-            validated,
+        return aggregate(
+            validate(items),
             load_catalogue(ROOT / DEFAULT_CATALOGUE),
             load_overrides(overrides),
             seed=seed,
@@ -63,9 +89,55 @@ def run(
         )
     except UnknownBaselineError as error:
         raise typer.BadParameter(str(error), param_hint="--baseline") from error
+
+
+@app.command()
+def run(
+    private: InputOpt = DEFAULT_PRIVATE,
+    overrides: OverridesOpt = DEFAULT_OVERRIDES,
+    out: Annotated[Path, typer.Option(help="Output directory.")] = Path("out"),
+    seed: SeedOpt = DEFAULT_SEED,
+    baseline: BaselineOpt = None,
+    fmt: Annotated[
+        Format,
+        typer.Option(
+            "--format",
+            help="Report format. auto: rich on a terminal, plain when piped or when "
+            "NO_COLOR, TERM=dumb or CI is set. plain is the stable format for agents.",
+        ),
+    ] = Format.AUTO,
+    resamples: ResamplesOpt = DEFAULT_RESAMPLES,
+) -> None:
+    """Run the pipeline: extract, validate, price, aggregate, compare, report."""
+    from cost_pipeline.analysis.validate import write_quarantine
+
+    result = compute(private, overrides, seed, baseline, resamples)
     out.mkdir(parents=True, exist_ok=True)
     write_quarantine(result.quarantine, out / "quarantine.jsonl")
-    typer.echo(render(result), nl=False)
+    _status(f"Wrote {out / 'quarantine.jsonl'}")
+
+    if resolve_format(fmt, isatty=sys.stdout.isatty(), env=os.environ) is Format.RICH:
+        from cost_pipeline.rich_report import print_report
+
+        print_report(result)
+    else:
+        from cost_pipeline.report import render
+
+        typer.echo(render(result), nl=False)
+
+
+@app.command()
+def browse(
+    private: InputOpt = DEFAULT_PRIVATE,
+    overrides: OverridesOpt = DEFAULT_OVERRIDES,
+    seed: SeedOpt = DEFAULT_SEED,
+    baseline: BaselineOpt = None,
+    resamples: ResamplesOpt = DEFAULT_RESAMPLES,
+) -> None:
+    """Browse the results in a terminal UI: pick a config to make it the baseline."""
+    from cost_pipeline.tui import BrowseApp
+
+    BrowseApp(compute(private, overrides, seed, baseline, resamples)).run()
 
 
 @app.command()

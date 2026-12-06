@@ -10,31 +10,51 @@ from cost_pipeline.pricing.overrides import Override
 UNPRICED = "unpriced"
 
 
-def _usd(value: Decimal | None, places: int = 4) -> str:
+def usd(value: Decimal | None, places: int = 4) -> str:
     if value is None:
         return "-"
     return "$" + str(value.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_EVEN))
 
 
-def _signed_usd(value: Decimal | None, places: int = 4) -> str:
+def signed_usd(value: Decimal | None, places: int = 4) -> str:
     if value is None:
         return "-"
-    text = _usd(abs(value), places)
+    text = usd(abs(value), places)
     return ("-" if value < 0 else "+") + text
 
 
-def _pct(value: Fraction | float) -> str:
+def pct(value: Fraction | float) -> str:
     return f"{float(value) * 100:.1f}%"
 
 
-def _pp(value: Fraction | float) -> str:
+def pp(value: Fraction | float) -> str:
     return f"{float(value) * 100:+.1f}pp"
 
 
-def _hours(value: Decimal | None) -> str:
+def break_even(value: Decimal | None) -> str:
+    """Break-even staff time: whole minutes under an hour (`14 min`), else hours (`1.25h`)."""
     if value is None:
         return "-"
+    if value < 1:
+        minutes = (value * 60).quantize(Decimal(1), rounding=ROUND_HALF_EVEN)
+        return "<1 min" if minutes == 0 else f"{minutes} min"
     return f"{value.quantize(Decimal('0.01'), rounding=ROUND_HALF_EVEN)}h"
+
+
+def real_gain(pair: PairSummary) -> bool:
+    """The pass-rate gain is real: the 95% CI lower bound is above 0."""
+    return pair.ci_low > 0
+
+
+def extra_success_cost(pair: PairSummary) -> str:
+    """Cost per extra success, shown only for a real gain."""
+    return signed_usd(pair.cost_per_extra_success, 2) if real_gain(pair) else "-"
+
+
+def break_even_for(pair: PairSummary, band: str) -> str:
+    """Break-even time for one band. It divides the cost per extra success, so it shows only
+    when that does."""
+    return break_even(pair.break_even_hours[band]) if real_gain(pair) else "-"
 
 
 def _table(header: list[str], rows: list[list[str]]) -> list[str]:
@@ -56,9 +76,9 @@ def _config_rows(configs: tuple[ConfigSummary, ...]) -> list[str]:
             c.label,
             str(c.tasks),
             str(c.trials),
-            _pct(c.pass_rate),
-            _usd(c.cost_per_task),
-            _usd(c.cost_per_success),
+            pct(c.pass_rate),
+            usd(c.cost_per_task),
+            usd(c.cost_per_success),
             UNPRICED if not c.priced else str(c.basis),
         ]
         for c in configs
@@ -72,11 +92,11 @@ def _pair_rows(pairs: list[PairSummary]) -> list[str]:
     rows = [
         [
             p.candidate,
-            _pp(p.delta_pass),
-            f"[{_pp(p.ci_low)}, {_pp(p.ci_high)}]",
-            _signed_usd(p.delta_cost),
-            _signed_usd(p.cost_per_extra_success, 2),
-            *(_hours(p.break_even_hours[band]) for band in BANDS),
+            pp(p.delta_pass),
+            f"[{pp(p.ci_low)}, {pp(p.ci_high)}]",
+            signed_usd(p.delta_cost),
+            extra_success_cost(p),
+            *(break_even_for(p, band) for band in BANDS),
             str(p.verdict),
         ]
         for p in pairs
@@ -85,7 +105,7 @@ def _pair_rows(pairs: list[PairSummary]) -> list[str]:
     return _table([*header, "verdict"], rows)
 
 
-def _override(entry: Override) -> str:
+def override_text(entry: Override) -> str:
     where = (
         "every config" if entry.match is None else str(entry.match.model_dump(exclude_none=True))
     )
@@ -106,8 +126,8 @@ def render(result: PipelineResult) -> str:
 
     out.append("Verdicts against the baseline")
     out.append(
-        "Deltas are candidate minus baseline over shared tasks. BE = break-even staff hours "
-        "per extra success."
+        "Deltas are candidate minus baseline over shared tasks. BE = break-even staff time "
+        "per extra success. $/extra success and BE show only when the CI lower bound is above 0."
     )
     for scenario, baseline in result.baselines.items():
         pairs = [p for p in result.pairs if p.baseline == baseline]
@@ -128,7 +148,7 @@ def render(result: PipelineResult) -> str:
     if unscored:
         out.append("  Unscored spend (tokens priced, no result bought):")
         for c in unscored:
-            spend = UNPRICED if c.unscored_spend is None else _usd(c.unscored_spend)
+            spend = UNPRICED if c.unscored_spend is None else usd(c.unscored_spend)
             out.append(f"    {c.label}: {c.unscored_trials} trial(s), {spend}")
     out.append("")
 
@@ -140,7 +160,7 @@ def render(result: PipelineResult) -> str:
     out.append("")
 
     out.append("Overrides applied")
-    out.extend(f"  {_override(entry)}" for entry in result.overrides_applied)
+    out.extend(f"  {override_text(entry)}" for entry in result.overrides_applied)
     if not result.overrides_applied:
         out.append("  none")
     out.append("")

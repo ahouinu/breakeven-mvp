@@ -4,6 +4,16 @@ Decisions, dead ends and caught AI mistakes, newest first. Work tracking lives e
 
 ## 2026-12-06
 
+### Decision: plain, rich and a browse TUI
+
+- **Plain stays the contract.** `run --format plain` is the report agents, pipes and the determinism tests read. `rich` renders the same `PipelineResult` as Rich tables and computes nothing. `auto`, the default, picks rich only when stdout is a TTY and none of `NO_COLOR`, `TERM=dumb` or `CI` is set. Status lines go to stderr, so stdout holds only the report.
+- **Two display rules, in both renderers.** Cost per extra success shows only when the pair's CI lower bound is above 0. Break-even time divides that cost, so it follows the same rule; the request named only the first, and showing break-even beside a hidden cost would contradict it. Break-even under an hour shows as minutes.
+- **`browse` filters, it does not recompute.** The result already holds every ordered pair, so picking a new baseline in the Textual view only filters `result.pairs`.
+
+### Caught: labels eaten as Rich markup
+
+The first rich render dropped `[swe_bench_verified]` from every label: Rich read the harness suffix as a markup tag. Every cell and title now goes in as `Text`, and a test checks a full label survives.
+
 ### Decision: an async fetch over httpx2
 
 - **httpx2 lives in a `fetch` dependency group**, which `dev` includes so the tests and type check see it. The core dependencies stay offline-only, and `mise run fetch` runs with `--group fetch`.

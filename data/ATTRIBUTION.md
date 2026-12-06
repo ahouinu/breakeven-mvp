@@ -23,4 +23,4 @@ The task IDs name tasks from SWE-bench Verified, licensed under the [MIT licence
 
 `data/prices/genai_prices_196a8bf8.json` holds model list prices from [pydantic/genai-prices](https://github.com/pydantic/genai-prices) (MIT), commit `196a8bf8`, file `prices/new_data/v2/data_slim.json`, trimmed to the six mapped models. The file's `source` header records the full file's sha256.
 
-The Qwen 3.7 Max `price` override in `data/price_overrides.yaml` copies OpenRouter's `qwen/qwen3.7-max` row from the same genai-prices file and commit (the set dated 2026-10-19). It is a reseller list price, not a first-party one.
+The Qwen 3.7 Max `price` override in `data/price_overrides.yaml` copies OpenRouter's `qwen/qwen3.7-max` row from the same genai-prices file and commit (the set dated 2026-10-19).

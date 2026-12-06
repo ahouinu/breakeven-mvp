@@ -130,7 +130,7 @@ def test_qwen_is_priced_by_a_reseller_override_with_a_caveat(
     assert "'model': 'qwen3.7-max'" in applied
     assert "reseller list price, not first-party: OpenRouter" in applied
     caveats = report.split("Caveats")[1]
-    assert "epoch/qwen3.7-max is priced at a reseller list price (OpenRouter" in caveats
+    assert "Qwen 3.7 Max uses OpenRouter's reseller list price." in caveats
     verdicts = report.split("Verdicts against the baseline")[1].split("Quarantine")[0]
     assert qwen in verdicts
 

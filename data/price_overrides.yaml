@@ -29,4 +29,4 @@ overrides:
     source: "reseller list price, not first-party: OpenRouter qwen/qwen3.7-max via genai-prices 196a8bf8"
     effective_date: 2026-10-19
     prices: {input: "1.475", cache_read: "0.295", cache_write: "1.84375", output: "4.425"}
-    caveat: "epoch/qwen3.7-max is priced at a reseller list price (OpenRouter, via genai-prices 196a8bf8), not a first-party price; Alibaba lists none in the catalogue."
+    caveat: "Qwen 3.7 Max uses OpenRouter's reseller list price."

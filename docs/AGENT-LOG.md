@@ -40,7 +40,7 @@ The first rich render dropped `[swe_bench_verified]` from every label: Rich read
 - **Task keys carry the scenario.** Outcomes are keyed `scenario/task_id`, so the Epoch configs and the private-eval configs never pair by accident. `compare_all` skips pairs with no shared tasks.
 - **Cost per success is cost per task divided by pass rate**, both means over tasks, so it stays consistent with the per-task statistics when trials repeat.
 - **Default baseline: per scenario, the cheapest priced config by cost per task.** The question is whether the dearer config is worth it, so each candidate is judged against the cheapest one. On the fixture that is DeepSeek V4 Pro; in the private eval it is the gateway at medium effort. `--baseline <label>` replaces the default for that label's scenario only.
-- **The mise task calls the `run` subcommand.** `mise run pipeline -- <args>` appends args to `uv run cost-pipeline run`, which keeps the typer app's `version` subcommand.
+- **The mise task calls the `run` subcommand.** `mise run pipeline -- <args>` appends args to `uv run breakeven-mvp run`, which keeps the typer app's `version` subcommand.
 - **Bootstrap cost.** 10,000 resamples over all 44 priced pairs make the default run take about 8 s. Tests pass a hidden `--resamples 200`; the product keeps 10,000.
 
 ### Decision: prices and comparison

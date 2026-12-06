@@ -9,11 +9,11 @@ from typing import Any
 
 from typer.testing import CliRunner
 
-from cost_pipeline.analysis.aggregate import PairSummary
-from cost_pipeline.analysis.compare import Verdict
-from cost_pipeline.cli import DEFAULT_OVERRIDES, DEFAULT_PRIVATE, EPOCH_FIXTURE, ROOT, app
-from cost_pipeline.pricing.catalogue import DEFAULT_CATALOGUE
-from cost_pipeline.snapshot import SCHEMA_VERSION, SnapshotInputs, _pair_display, describe_inputs
+from breakeven_mvp.analysis.aggregate import PairSummary
+from breakeven_mvp.analysis.compare import Verdict
+from breakeven_mvp.cli import DEFAULT_OVERRIDES, DEFAULT_PRIVATE, EPOCH_FIXTURE, ROOT, app
+from breakeven_mvp.pricing.catalogue import DEFAULT_CATALOGUE
+from breakeven_mvp.snapshot import SCHEMA_VERSION, SnapshotInputs, _pair_display, describe_inputs
 
 runner = CliRunner()
 FAST = ["--resamples", "200"]

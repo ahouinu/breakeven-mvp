@@ -1,6 +1,6 @@
 from typer.testing import CliRunner
 
-from cost_pipeline.cli import app
+from breakeven_mvp.cli import app
 
 runner = CliRunner()
 

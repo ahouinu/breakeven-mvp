@@ -5,15 +5,15 @@ from pathlib import Path
 
 import pytest
 
-from cost_pipeline.contract import EvalRecord, Rejected
-from cost_pipeline.ingest.epoch import (
+from breakeven_mvp.contract import EvalRecord, Rejected
+from breakeven_mvp.ingest.epoch import (
     ROW_FIELDS,
     USAGE_FIELDS,
     USAGE_NAMES,
     EpochAdapter,
     translate,
 )
-from cost_pipeline.ingest.normalise import NormaliseError, ReportedTokens, normalise
+from breakeven_mvp.ingest.normalise import NormaliseError, ReportedTokens, normalise
 
 FIXTURE = Path(__file__).parents[2] / "data" / "epoch" / "swe_bench_verified.jsonl"
 

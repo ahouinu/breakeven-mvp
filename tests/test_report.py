@@ -5,9 +5,9 @@ from fractions import Fraction
 
 import pytest
 
-from cost_pipeline.analysis.aggregate import PairSummary
-from cost_pipeline.analysis.compare import BANDS, Verdict
-from cost_pipeline.report import break_even, break_even_for, extra_success_cost
+from breakeven_mvp.analysis.aggregate import PairSummary
+from breakeven_mvp.analysis.compare import BANDS, Verdict
+from breakeven_mvp.report import break_even, break_even_for, extra_success_cost
 
 
 def _pair(ci_low: float) -> PairSummary:

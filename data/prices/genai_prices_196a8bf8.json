@@ -6,7 +6,7 @@
     "commit_date": "2026-12-04",
     "path": "prices/new_data/v2/data_slim.json",
     "sha256": "22bcdd83fe053edbe5362f1e01a11b8c8c82753211d1f0a532e4a59e0b7540c7",
-    "trimmed": "only the entries in cost_pipeline.mapping.MODEL_MAP; each model keeps its id and prices, verbatim"
+    "trimmed": "only the entries in breakeven_mvp.pricing.mapping.MODEL_MAP; each model keeps its id and prices, verbatim"
   },
   "providers": [
     {

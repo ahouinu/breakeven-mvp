@@ -16,10 +16,10 @@ from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict
 
-from cost_pipeline.contract import RunConfig, Tokens
-from cost_pipeline.pricing.catalogue import Catalogue
-from cost_pipeline.pricing.mapping import MODEL_MAP, catalogue_ref
-from cost_pipeline.pricing.overrides import (
+from breakeven_mvp.contract import RunConfig, Tokens
+from breakeven_mvp.pricing.catalogue import Catalogue
+from breakeven_mvp.pricing.mapping import MODEL_MAP, catalogue_ref
+from breakeven_mvp.pricing.overrides import (
     DiscountOverride,
     Override,
     Overrides,

@@ -9,4 +9,4 @@ What the file shows:
 - 30 rows that become records, including repeated trials for three tickets and one unscored row (`passed: null`).
 - One row whose reported `total` does not add up, which the adapter rejects for token identity.
 
-The columns are documented in `src/cost_pipeline/ingest/private.py`.
+The columns are documented in `src/breakeven_mvp/ingest/private.py`.

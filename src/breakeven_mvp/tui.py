@@ -1,4 +1,4 @@
-"""`cost-pipeline browse`: a small Textual view over one precomputed `PipelineResult`.
+"""`breakeven-mvp browse`: a small Textual view over one precomputed `PipelineResult`.
 
 The result already holds every ordered pair, so changing the baseline only filters
 `result.pairs`. Nothing is recomputed.
@@ -9,9 +9,9 @@ from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.widgets import DataTable, Footer, Header, Static
 
-from cost_pipeline.analysis.aggregate import PipelineResult
-from cost_pipeline.analysis.compare import BANDS
-from cost_pipeline.report import (
+from breakeven_mvp.analysis.aggregate import PipelineResult
+from breakeven_mvp.analysis.compare import BANDS
+from breakeven_mvp.report import (
     UNPRICED,
     break_even_for,
     extra_success_cost,
@@ -20,11 +20,11 @@ from cost_pipeline.report import (
     signed_usd,
     usd,
 )
-from cost_pipeline.rich_report import plain, verdict_text
+from breakeven_mvp.rich_report import plain, verdict_text
 
 
 class BrowseApp(App[None]):
-    TITLE = "cost-pipeline"
+    TITLE = "breakeven-mvp"
     SUB_TITLE = "select a config to make it the baseline"
     BINDINGS = [Binding("q", "quit", "Quit")]  # noqa: RUF012 (Textual's declared type)
     CSS = """

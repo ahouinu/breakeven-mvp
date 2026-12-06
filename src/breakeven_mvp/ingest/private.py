@@ -26,7 +26,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, NonNegativeInt, ValidationError
 
-from cost_pipeline.contract import (
+from breakeven_mvp.contract import (
     AdapterItem,
     EvalRecord,
     Provenance,
@@ -35,7 +35,7 @@ from cost_pipeline.contract import (
     RunConfig,
     reject_duplicates,
 )
-from cost_pipeline.ingest.normalise import NormaliseError, ReportedTokens, normalise
+from breakeven_mvp.ingest.normalise import NormaliseError, ReportedTokens, normalise
 
 SOURCE = "private"
 LICENCE = "synthetic"

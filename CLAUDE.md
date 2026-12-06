@@ -1,4 +1,4 @@
-# cost-pipeline
+# breakeven-mvp
 
 Joins task-level eval results with first-party list prices to answer one question: is the dearer model configuration worth it?
 

@@ -7,10 +7,10 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from cost_pipeline.analysis.aggregate import aggregate, label
-from cost_pipeline.analysis.validate import UNSCORED, validate
-from cost_pipeline.cli import DEFAULT_OVERRIDES, ROOT, app
-from cost_pipeline.contract import (
+from breakeven_mvp.analysis.aggregate import aggregate, label
+from breakeven_mvp.analysis.validate import UNSCORED, validate
+from breakeven_mvp.cli import DEFAULT_OVERRIDES, ROOT, app
+from breakeven_mvp.contract import (
     EvalRecord,
     Provenance,
     Rejected,
@@ -18,9 +18,9 @@ from cost_pipeline.contract import (
     RunConfig,
     Tokens,
 )
-from cost_pipeline.pricing.catalogue import DEFAULT_CATALOGUE, load_catalogue
-from cost_pipeline.pricing.overrides import Overrides, load_overrides
-from cost_pipeline.pricing.price import UnpricedReason
+from breakeven_mvp.pricing.catalogue import DEFAULT_CATALOGUE, load_catalogue
+from breakeven_mvp.pricing.overrides import Overrides, load_overrides
+from breakeven_mvp.pricing.price import UnpricedReason
 
 runner = CliRunner()
 FAST = ["--resamples", "200"]
@@ -58,7 +58,7 @@ def test_default_run_shows_the_eight_epoch_configs_with_prd_pass_counts(
     report, _ = default_report
     for config_label in PRD_PASS_COUNTS:
         assert config_label in report
-    from cost_pipeline.ingest.epoch import EpochAdapter
+    from breakeven_mvp.ingest.epoch import EpochAdapter
 
     records = validate(EpochAdapter().read(ROOT / "data/epoch/swe_bench_verified.jsonl"))
     result = aggregate(

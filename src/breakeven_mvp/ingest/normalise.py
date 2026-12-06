@@ -21,7 +21,7 @@ adapter catches `NormaliseError` and builds its own.
 
 from pydantic import BaseModel, ConfigDict, NonNegativeInt
 
-from cost_pipeline.contract import RejectReason, Tokens
+from breakeven_mvp.contract import RejectReason, Tokens
 
 KNOWN_ROUTES: frozenset[str] = frozenset({"anthropic", "openai", "epoch"})
 

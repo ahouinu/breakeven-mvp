@@ -10,7 +10,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from cost_pipeline.contract import (
+from breakeven_mvp.contract import (
     AdapterItem,
     EvalRecord,
     Provenance,

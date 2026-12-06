@@ -17,7 +17,7 @@ from typing import Annotated, Any, Literal
 import yaml
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, model_validator
 
-from cost_pipeline.contract import RunConfig
+from breakeven_mvp.contract import RunConfig
 
 
 def _no_float(value: Any) -> Any:

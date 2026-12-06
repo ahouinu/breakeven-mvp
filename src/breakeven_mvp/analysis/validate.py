@@ -14,7 +14,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
-from cost_pipeline.contract import AdapterItem, EvalRecord, RejectReason, reject_duplicates
+from breakeven_mvp.contract import AdapterItem, EvalRecord, RejectReason, reject_duplicates
 
 UNSCORED = "unscored"
 

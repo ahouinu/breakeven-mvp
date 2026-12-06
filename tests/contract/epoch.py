@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from cost_pipeline.ingest.epoch import EpochAdapter
+from breakeven_mvp.ingest.epoch import EpochAdapter
 from tests.contract.harness import Case, Harness
 
 

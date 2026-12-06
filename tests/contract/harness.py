@@ -9,7 +9,7 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Protocol
 
-from cost_pipeline.contract import Adapter
+from breakeven_mvp.contract import Adapter
 
 
 class Case(StrEnum):

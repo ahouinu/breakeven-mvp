@@ -25,8 +25,8 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from cost_pipeline.analysis.aggregate import ConfigSummary, PairSummary, PipelineResult
-from cost_pipeline.analysis.compare import BANDS, Verdict
+from breakeven_mvp.analysis.aggregate import ConfigSummary, PairSummary, PipelineResult
+from breakeven_mvp.analysis.compare import BANDS, Verdict
 
 SCHEMA_VERSION = 1
 HEADLINE_SCENARIO = "swe_bench_verified"

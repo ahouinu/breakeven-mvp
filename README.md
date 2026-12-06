@@ -1,4 +1,4 @@
-# cost-pipeline
+# breakeven-mvp
 
 Joins task-level eval results with first-party list prices to answer one question: **is the dearer model configuration worth it?**
 
@@ -40,7 +40,7 @@ Without mise, with [uv](https://docs.astral.sh/uv/) and Python 3.14:
 ```bash
 uv sync
 uv run pytest
-uv run cost-pipeline --help
+uv run breakeven-mvp --help
 ```
 
 Run the pipeline:
@@ -58,7 +58,7 @@ mise run pipeline | cat                 # plain text
 mise run pipeline -- --format rich      # Rich tables
 ```
 
-`cost-pipeline browse` (same input options) opens a small terminal UI: select a config row to make it the baseline and see its pairs; `q` quits.
+`breakeven-mvp browse` (same input options) opens a small terminal UI: select a config row to make it the baseline and see its pairs; `q` quits.
 
 ## Outputs
 

@@ -1,4 +1,4 @@
-from cost_pipeline.pricing.mapping import MODEL_MAP, CatalogueRef, catalogue_ref
+from breakeven_mvp.pricing.mapping import MODEL_MAP, CatalogueRef, catalogue_ref
 
 # The model each fixture config reports, route prefix removed (docs/PRD.md §3).
 FIXTURE_MODELS = {

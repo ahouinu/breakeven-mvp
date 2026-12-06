@@ -9,7 +9,7 @@ and the stdlib `zipfile` parses them there. Members are zstd (method 93) or defl
 Licensing boundary (docs/PRD.md §3): the fixture is built from an allowlist. Prompts,
 transcripts, patches, test output, score explanations and metadata never leave this module.
 
-    uv run --group fetch python -m cost_pipeline.ingest.fetch [--out data/epoch] [--concurrency 4]
+    uv run --group fetch python -m breakeven_mvp.ingest.fetch [--out data/epoch] [--concurrency 4]
 """
 
 import asyncio
@@ -31,7 +31,7 @@ from typing import Annotated, Any
 import httpx2
 import typer
 
-from cost_pipeline.ingest.epoch import SCENARIO, USAGE_FIELDS, EpochRow
+from breakeven_mvp.ingest.epoch import SCENARIO, USAGE_FIELDS, EpochRow
 
 SCORER = "swe_bench_scorer"
 LOG_URL = (

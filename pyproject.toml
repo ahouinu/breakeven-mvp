@@ -1,5 +1,5 @@
 [project]
-name = "cost-pipeline"
+name = "breakeven-mvp"
 version = "0.1.0"
 description = "Joins task-level eval results with first-party list prices: is the dearer configuration worth it?"
 readme = "README.md"
@@ -15,7 +15,7 @@ dependencies = [
 ]
 
 [project.scripts]
-cost-pipeline = "cost_pipeline.cli:app"
+breakeven-mvp = "breakeven_mvp.cli:app"
 
 [dependency-groups]
 dev = [

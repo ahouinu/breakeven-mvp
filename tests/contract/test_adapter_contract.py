@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from cost_pipeline.contract import EvalRecord, Rejected, RejectReason
+from breakeven_mvp.contract import EvalRecord, Rejected, RejectReason
 from tests.contract import epoch, private, reference
 from tests.contract.harness import Case, Harness
 

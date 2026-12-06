@@ -7,8 +7,8 @@ import pytest
 from textual.widgets import DataTable
 from typer.testing import CliRunner
 
-from cost_pipeline.analysis.aggregate import PipelineResult
-from cost_pipeline.cli import (
+from breakeven_mvp.analysis.aggregate import PipelineResult
+from breakeven_mvp.cli import (
     DEFAULT_OVERRIDES,
     DEFAULT_PRIVATE,
     Format,
@@ -16,7 +16,7 @@ from cost_pipeline.cli import (
     compute,
     resolve_format,
 )
-from cost_pipeline.tui import BrowseApp
+from breakeven_mvp.tui import BrowseApp
 
 runner = CliRunner()
 FAST = ["--resamples", "200"]
@@ -53,7 +53,7 @@ def _invoke(tmp_path: Path, *args: str):
 def test_auto_off_a_tty_is_the_plain_report_and_status_goes_to_stderr(tmp_path: Path) -> None:
     auto = _invoke(tmp_path / "a")
     plain = _invoke(tmp_path / "b", "--format", "plain")
-    assert auto.stdout.startswith("cost-pipeline report\n")
+    assert auto.stdout.startswith("breakeven-mvp report\n")
     assert auto.stdout == plain.stdout
     assert "Comparing configs" in auto.stderr
     assert "Comparing configs" not in auto.stdout

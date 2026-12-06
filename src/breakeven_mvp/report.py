@@ -3,9 +3,9 @@
 from decimal import ROUND_HALF_EVEN, Decimal
 from fractions import Fraction
 
-from cost_pipeline.analysis.aggregate import ConfigSummary, PairSummary, PipelineResult
-from cost_pipeline.analysis.compare import BANDS
-from cost_pipeline.pricing.overrides import Override
+from breakeven_mvp.analysis.aggregate import ConfigSummary, PairSummary, PipelineResult
+from breakeven_mvp.analysis.compare import BANDS
+from breakeven_mvp.pricing.overrides import Override
 
 UNPRICED = "unpriced"
 
@@ -116,7 +116,7 @@ def override_text(entry: Override) -> str:
 
 
 def render(result: PipelineResult) -> str:
-    out: list[str] = ["cost-pipeline report", ""]
+    out: list[str] = ["breakeven-mvp report", ""]
     out.append(f"seed {result.seed}, {result.resamples} bootstrap resamples per pair")
     out.append("")
 

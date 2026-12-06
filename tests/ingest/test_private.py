@@ -6,9 +6,9 @@ from typing import Any
 
 import pytest
 
-from cost_pipeline.contract import AdapterItem, EvalRecord, Rejected, RejectReason, RunConfig
-from cost_pipeline.ingest.private import PrivateAdapter, PrivateRow
-from cost_pipeline.pricing.overrides import PriceOverride, load_overrides
+from breakeven_mvp.contract import AdapterItem, EvalRecord, Rejected, RejectReason, RunConfig
+from breakeven_mvp.ingest.private import PrivateAdapter, PrivateRow
+from breakeven_mvp.pricing.overrides import PriceOverride, load_overrides
 from tests.contract.private import row
 
 ROOT = Path(__file__).parents[2]

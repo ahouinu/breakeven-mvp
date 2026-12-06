@@ -14,8 +14,8 @@ import httpx2
 import pytest
 from typer.testing import CliRunner
 
-from cost_pipeline.ingest.epoch import ROW_FIELDS, EpochRow
-from cost_pipeline.ingest.fetch import (
+from breakeven_mvp.ingest.epoch import ROW_FIELDS, EpochRow
+from breakeven_mvp.ingest.fetch import (
     CSV_MEMBER,
     CSV_URL,
     LOG_URL,

@@ -8,9 +8,9 @@ from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 
-from cost_pipeline.analysis.aggregate import ConfigSummary, PairSummary, PipelineResult
-from cost_pipeline.analysis.compare import BANDS, Verdict
-from cost_pipeline.report import (
+from breakeven_mvp.analysis.aggregate import ConfigSummary, PairSummary, PipelineResult
+from breakeven_mvp.analysis.compare import BANDS, Verdict
+from breakeven_mvp.report import (
     UNPRICED,
     break_even_for,
     extra_success_cost,
@@ -93,7 +93,7 @@ def _section(title: str, lines: list[str]) -> RenderableType:
 
 def renderables(result: PipelineResult) -> list[RenderableType]:
     out: list[RenderableType] = [
-        Text("cost-pipeline report", style="bold"),
+        Text("breakeven-mvp report", style="bold"),
         Text(f"seed {result.seed}, {result.resamples} bootstrap resamples per pair", style="dim"),
         config_table(result.configs),
         Text("Verdicts against the baseline", style="bold"),

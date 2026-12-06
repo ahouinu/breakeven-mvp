@@ -4,11 +4,11 @@ from typing import Any
 
 import pytest
 
-from cost_pipeline.contract import RunConfig, Tokens
-from cost_pipeline.pricing.catalogue import Catalogue, load_catalogue
-from cost_pipeline.pricing.mapping import MODEL_MAP
-from cost_pipeline.pricing.overrides import Overrides, TokenPrices
-from cost_pipeline.pricing.price import (
+from breakeven_mvp.contract import RunConfig, Tokens
+from breakeven_mvp.pricing.catalogue import Catalogue, load_catalogue
+from breakeven_mvp.pricing.mapping import MODEL_MAP
+from breakeven_mvp.pricing.overrides import Overrides, TokenPrices
+from breakeven_mvp.pricing.price import (
     AmbiguousOverrideError,
     Basis,
     ResolvedPrice,

@@ -10,10 +10,10 @@ from typing import TYPE_CHECKING, Annotated
 
 import typer
 
-from cost_pipeline.analysis.compare import DEFAULT_RESAMPLES
+from breakeven_mvp.analysis.compare import DEFAULT_RESAMPLES
 
 if TYPE_CHECKING:
-    from cost_pipeline.analysis.aggregate import PipelineResult
+    from breakeven_mvp.analysis.aggregate import PipelineResult
 
 app = typer.Typer(no_args_is_help=True, help=__doc__)
 
@@ -69,12 +69,12 @@ def compute(
     private: Path, overrides: Path, seed: int, baseline: str | None, resamples: int
 ) -> PipelineResult:
     """Extract, validate, price, aggregate and compare. Every renderer reads this one result."""
-    from cost_pipeline.analysis.aggregate import UnknownBaselineError, aggregate
-    from cost_pipeline.analysis.validate import validate
-    from cost_pipeline.ingest.epoch import EpochAdapter
-    from cost_pipeline.ingest.private import PrivateAdapter
-    from cost_pipeline.pricing.catalogue import DEFAULT_CATALOGUE, load_catalogue
-    from cost_pipeline.pricing.overrides import load_overrides
+    from breakeven_mvp.analysis.aggregate import UnknownBaselineError, aggregate
+    from breakeven_mvp.analysis.validate import validate
+    from breakeven_mvp.ingest.epoch import EpochAdapter
+    from breakeven_mvp.ingest.private import PrivateAdapter
+    from breakeven_mvp.pricing.catalogue import DEFAULT_CATALOGUE, load_catalogue
+    from breakeven_mvp.pricing.overrides import load_overrides
 
     _status(f"Comparing configs ({resamples} bootstrap resamples per pair, seed {seed})...")
     items = chain(EpochAdapter().read(EPOCH_FIXTURE), PrivateAdapter().read(private))
@@ -109,14 +109,14 @@ def run(
     resamples: ResamplesOpt = DEFAULT_RESAMPLES,
 ) -> None:
     """Run the pipeline: extract, validate, price, aggregate, compare, report."""
-    from cost_pipeline.analysis.validate import write_quarantine
+    from breakeven_mvp.analysis.validate import write_quarantine
 
     result = compute(private, overrides, seed, baseline, resamples)
     out.mkdir(parents=True, exist_ok=True)
     write_quarantine(result.quarantine, out / "quarantine.jsonl")
     _status(f"Wrote {out / 'quarantine.jsonl'}")
-    from cost_pipeline.pricing.catalogue import DEFAULT_CATALOGUE
-    from cost_pipeline.snapshot import SnapshotInputs, write_snapshot
+    from breakeven_mvp.pricing.catalogue import DEFAULT_CATALOGUE
+    from breakeven_mvp.snapshot import SnapshotInputs, write_snapshot
 
     write_snapshot(
         result,
@@ -126,11 +126,11 @@ def run(
     _status(f"Wrote {out / 'snapshot.json'}")
 
     if resolve_format(fmt, isatty=sys.stdout.isatty(), env=os.environ) is Format.RICH:
-        from cost_pipeline.rich_report import print_report
+        from breakeven_mvp.rich_report import print_report
 
         print_report(result)
     else:
-        from cost_pipeline.report import render
+        from breakeven_mvp.report import render
 
         typer.echo(render(result), nl=False)
 
@@ -144,7 +144,7 @@ def browse(
     resamples: ResamplesOpt = DEFAULT_RESAMPLES,
 ) -> None:
     """Browse the results in a terminal UI: pick a config to make it the baseline."""
-    from cost_pipeline.tui import BrowseApp
+    from breakeven_mvp.tui import BrowseApp
 
     BrowseApp(compute(private, overrides, seed, baseline, resamples)).run()
 
@@ -154,7 +154,7 @@ def version() -> None:
     """Print the package version."""
     from importlib.metadata import version as pkg_version
 
-    typer.echo(pkg_version("cost-pipeline"))
+    typer.echo(pkg_version("breakeven-mvp"))
 
 
 @app.command(
@@ -164,9 +164,9 @@ def version() -> None:
 def fetch(ctx: typer.Context) -> None:
     """Rebuild the Epoch fixture from Epoch's logs (network; maintainers only)."""
     try:
-        from cost_pipeline.ingest.fetch import app as fetch_app
+        from breakeven_mvp.ingest.fetch import app as fetch_app
     except ImportError as error:
         raise typer.BadParameter(
             f"{error.name} is missing: install the fetch group (uv sync --group fetch)"
         ) from error
-    fetch_app(ctx.args, prog_name="cost-pipeline fetch")
+    fetch_app(ctx.args, prog_name="breakeven-mvp fetch")

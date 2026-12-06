@@ -3,7 +3,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from cost_pipeline.contract import (
+from breakeven_mvp.contract import (
     EvalRecord,
     Provenance,
     Rejected,

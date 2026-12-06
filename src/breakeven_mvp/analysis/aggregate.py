@@ -17,18 +17,18 @@ from fractions import Fraction
 
 from pydantic import BaseModel, ConfigDict
 
-from cost_pipeline.analysis.compare import (
+from breakeven_mvp.analysis.compare import (
     DEFAULT_RESAMPLES,
     ConfigOutcomes,
     TaskOutcome,
     Verdict,
     compare_all,
 )
-from cost_pipeline.analysis.validate import QuarantineEntry, Validated
-from cost_pipeline.contract import EvalRecord, RunConfig
-from cost_pipeline.pricing.catalogue import Catalogue
-from cost_pipeline.pricing.overrides import Override, Overrides
-from cost_pipeline.pricing.price import (
+from breakeven_mvp.analysis.validate import QuarantineEntry, Validated
+from breakeven_mvp.contract import EvalRecord, RunConfig
+from breakeven_mvp.pricing.catalogue import Catalogue
+from breakeven_mvp.pricing.overrides import Override, Overrides
+from breakeven_mvp.pricing.price import (
     Basis,
     ResolvedPrice,
     Unpriced,

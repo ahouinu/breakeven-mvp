@@ -19,3 +19,14 @@ overrides:
     source: "synthetic: made-up gateway price for synthetic-model-c (private-eval demo)"
     effective_date: 2026-12-01
     prices: {input: "4.00", cache_read: "0.40", cache_write: "5.00", output: "20.00"}
+
+  # Qwen 3.7 Max has no first-party (Alibaba) entry in genai-prices 196a8bf8, only resellers.
+  # This is OpenRouter's qwen/qwen3.7-max list price there, the dated set in force at the
+  # catalogue pin (2026-12-04), picked the same way as catalogue prices: latest start_date
+  # on or before the pin, so the 2026-10-19 set rather than the undated original.
+  - kind: price
+    match: {provider: epoch, model: qwen3.7-max}
+    source: "reseller list price, not first-party: OpenRouter qwen/qwen3.7-max via genai-prices 196a8bf8"
+    effective_date: 2026-10-19
+    prices: {input: "1.475", cache_read: "0.295", cache_write: "1.84375", output: "4.425"}
+    caveat: "epoch/qwen3.7-max is priced at a reseller list price (OpenRouter, via genai-prices 196a8bf8), not a first-party price; Alibaba lists none in the catalogue."

@@ -117,15 +117,27 @@ def test_private_input_replaces_the_synthetic_example(tmp_path: Path) -> None:
     assert "claude-opus-4-7@max" in report  # the Epoch fixture is still read
 
 
-def test_unpriced_qwen_is_flagged_and_left_out_of_pairs(default_report: tuple[str, Path]) -> None:
-    report, _ = default_report
+def test_qwen_is_priced_by_a_reseller_override_with_a_caveat(
+    default_report: tuple[str, Path],
+) -> None:
+    report, out = default_report
     qwen = "epoch/qwen3.7-max@default [swe_bench_verified]"
-    unpriced = report.split("Unpriced configs")[1].split("Overrides applied")[0]
-    assert f"{qwen}: {UnpricedReason.NO_FIRST_PARTY}" in unpriced
     table_row = next(line for line in report.splitlines() if line.startswith(qwen))
-    assert table_row.endswith("unpriced")
+    assert table_row.endswith("override")
+    unpriced = report.split("Unpriced configs")[1].split("Overrides applied")[0]
+    assert qwen not in unpriced
+    applied = report.split("Overrides applied")[1].split("Caveats")[0]
+    assert "'model': 'qwen3.7-max'" in applied
+    assert "reseller list price, not first-party: OpenRouter" in applied
+    caveats = report.split("Caveats")[1]
+    assert "epoch/qwen3.7-max is priced at a reseller list price (OpenRouter" in caveats
     verdicts = report.split("Verdicts against the baseline")[1].split("Quarantine")[0]
-    assert qwen not in verdicts
+    assert qwen in verdicts
+
+    snapshot = json.loads((out / "snapshot.json").read_text(encoding="utf-8"))
+    sources = [o["source"] for o in snapshot["overrides_applied"]]
+    assert any(s.startswith("reseller list price") for s in sources)
+    assert any("reseller list price" in c for c in snapshot["caveats"])
 
 
 def test_quarantine_file_holds_the_rejection_and_the_unscored_samples(

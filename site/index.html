@@ -1,83 +1,269 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>breakeven-mvp snapshot</title>
-  <meta name="description" content="Is the dearer model configuration worth it? Eval pass rates joined with list prices.">
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>breakeven-mvp snapshot</title>
+<meta name="description" content="Is the dearer model configuration worth it? Eval pass rates joined with list prices.">
+<style>
+/* Display only: every number and string comes precomputed from snapshot.json (PRD §8). */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0b1f4b,#e6ebf7);--mute:light-dark(#5a6478,#9aa6c2);--rule:light-dark(#e2e6ee,#1c2a4d);--band:light-dark(#0b1f4b,#0a1a44);--mag:light-dark(#e0115f,#ff4f8f);--grey:light-dark(#b3bac8,#4a5878);--soft:light-dark(#f4f6fa,#0d1838)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,.num{letter-spacing:-.02em}
+a{color:inherit}
+.band{padding:clamp(22px,3.2vw,44px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+:focus-visible{outline:3px solid #ff4f8f;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.hero{background:var(--band);color:#fff}
+.meta{font-size:14px;color:#b9c4e0;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.meta b{color:#fff;font-weight:600}
+.seg{display:inline-flex;border:1px solid #2c4580;border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:14px;background:none;border:0;color:#dfe5f3;padding:8px 12px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#13295e;color:#fff;font-weight:600}
+.kind{display:inline-block;margin-top:20px;font-size:13px;font-weight:600;border:1px solid #ff4f8f;color:#ff8fb6;border-radius:99px;padding:1px 10px}
+.hero h1{font-size:clamp(26px,3.2vw,42px);line-height:1.08;margin:8px 0 0;font-weight:800;max-width:26ch;text-wrap:balance;overflow-wrap:anywhere}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 48px;align-items:end;margin-top:6px}
+.figs{display:grid;gap:20px;padding-bottom:6px}
+.figs .num{display:block;font-size:clamp(26px,3vw,38px);font-weight:800;line-height:1;white-space:nowrap}
+.figs .num.m{color:#ff4f8f}
+.figs small{font-size:13px;color:#b9c4e0}
+.pick{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:22px}
+.pick label{font-size:13px;color:#b9c4e0;display:block;margin-bottom:4px}
+.pick select{font:500 16px system-ui,sans-serif;min-height:44px;max-width:100%;padding:8px 10px;border-radius:8px;border:1px solid #2c4580;background:#13295e;color:#fff}
+.vs{color:#b9c4e0;padding-bottom:10px}
+.rate{font-size:13px;color:#b9c4e0;margin:18px 0 0}
+@media(max-width:820px){.hrow{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr))}.pick>div{flex:1 1 100%}.pick select{width:100%}.vs{display:none}}
+
+.main .wrap{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:36px}
+.fig{position:relative;min-height:420px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg .pt{cursor:pointer}
+.tk{display:grid;gap:14px;align-content:start}
+.tk h2,.tbl h2{font-size:20px;margin:0}
+.item{border-left:3px solid var(--grey);padding:4px 0 4px 14px}
+.item.m{border-color:var(--mag)}
+.item b{display:block;font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.item span{font-size:14px;color:var(--mute);display:block}
+.item button{display:block;margin-top:4px;background:none;border:0;padding:0;min-height:32px;font:600 14px system-ui,sans-serif;color:var(--mag);cursor:pointer;text-align:left}
+@media(max-width:860px){.main .wrap{grid-template-columns:minmax(0,1fr)}.fig{min-height:340px}}
+
+.tbl h2{margin-bottom:10px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th{font-weight:600;font-size:13px;color:var(--mute)}
+th:first-child,td:first-child,th:last-child,td:last-child{text-align:left}
+td{font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}
+tr.dim td{color:var(--mute)}
+tr.sel td{background:var(--soft)}
+.tag{font-size:12px;border:1px solid var(--rule);border-radius:99px;padding:1px 8px}
+.tag.m{border-color:var(--mag);color:var(--mag)}
+details{font-size:14px;color:var(--mute);margin-top:16px}
+details ul{margin:8px 0 0;padding-left:20px}
+.foot{font-size:13px;color:var(--mute);border-top:1px solid var(--rule);margin-top:28px;padding-top:14px}
+.notice{padding:16px;border:1px solid var(--rule);border-radius:8px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
 </head>
 <body>
-  <header>
-    <h1>Is the dearer model configuration worth it?</h1>
-    <p class="lede">SWE-bench Verified results from Epoch AI, priced at first-party list prices, plus a synthetic private eval. Every number on this page was computed by the pipeline; the page only displays <a href="snapshot.json">snapshot.json</a>.</p>
-  </header>
+<noscript><p class="notice">This page reads <a href="snapshot.json">snapshot.json</a> with JavaScript. Without it, open that file directly.</p></noscript>
 
-  <main>
-    <noscript><p class="notice">This page reads <a href="snapshot.json">snapshot.json</a> with JavaScript. Without it, open that file directly.</p></noscript>
-    <p id="status" class="notice" role="status">Loading snapshot…</p>
-
-    <section id="verdict" aria-labelledby="verdict-title" hidden>
-      <h2 id="verdict-title">Headline verdict</h2>
-      <div class="callout">
-        <p class="verdict-label" id="verdict-label"></p>
-        <p id="verdict-summary"></p>
+<section class="band hero"><div class="wrap">
+  <div class="meta"><span class="seg" id="scn" role="group" aria-label="Scenario"></span><span id="meta"></span></div>
+  <div class="hrow">
+    <div>
+      <span class="kind" id="kind" hidden></span>
+      <h1 id="headline" role="status">Loading snapshot…</h1>
+      <div class="pick">
+        <div><label for="base">Baseline</label><select id="base"></select></div>
+        <span class="vs">vs</span>
+        <div><label for="cand">Candidate</label><select id="cand"></select></div>
       </div>
-    </section>
+    </div>
+    <div class="figs">
+      <div><span class="num m" id="f1">–</span><small id="f1l">per extra success</small></div>
+      <div><span class="num" id="f2">–</span><small id="f2l">pass-rate change</small></div>
+      <div><span class="num" id="f3">–</span><small>break-even staff time</small></div>
+    </div>
+  </div>
+  <p class="rate" id="rate"></p>
+</div></section>
 
-    <section id="summary" aria-labelledby="summary-title" hidden>
-      <h2 id="summary-title">Summary</h2>
-      <h3>Configurations</h3>
-      <div class="scroll">
-        <table id="configs">
-          <caption>Every configuration. Cost per success is cost per task divided by pass rate.</caption>
-          <thead>
-            <tr>
-              <th scope="col">Configuration</th>
-              <th scope="col" class="num">Tasks</th>
-              <th scope="col" class="num">Pass rate</th>
-              <th scope="col" class="num">Cost per task</th>
-              <th scope="col" class="num">Cost per success</th>
-              <th scope="col">Price source</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-      <h3>Against the baseline</h3>
-      <p class="note">Deltas are candidate minus baseline over shared tasks. Cost per extra success and break-even time appear only when the pass-rate gain is real: the 95% CI's lower bound is above 0. Break-even time is the staff time each extra success must save to pay for itself.</p>
-      <p class="note" id="rate-assumption"></p>
-      <div id="pairs"></div>
-    </section>
+<section class="band main"><div class="wrap">
+  <div class="fig"><svg id="chart" role="img" aria-label="Cost per task against pass rate for each configuration, with 95% whiskers. The configurations table holds the same numbers."></svg></div>
+  <div class="tk"><h2>Takeaways</h2><div class="tk" id="take"></div></div>
+</div></section>
 
-    <section id="chart-section" aria-labelledby="chart-title" hidden>
-      <h2 id="chart-title">Cost against pass rate</h2>
-      <p class="note" id="chart-note"></p>
-      <div class="chart-box">
-        <canvas id="pareto" role="img" aria-label="Scatter of cost per task against pass rate for each priced configuration. The configurations table above holds the same numbers."></canvas>
-      </div>
-    </section>
+<section class="band tbl" style="padding-top:0"><div class="wrap">
+  <h2>Configurations</h2>
+  <div class="scroll"><table id="mx"><thead><tr><th scope="col">Configuration</th><th scope="col">Tasks</th><th scope="col">Pass rate</th><th scope="col">95% range</th><th scope="col">Cost / task</th><th scope="col">Cost / success</th><th scope="col">Price</th><th scope="col">Verdict vs baseline</th></tr></thead><tbody></tbody></table></div>
+  <details id="cav"><summary>Caveats</summary><ul></ul></details>
+  <p class="foot" id="foot">Eval results: <a href="https://epoch.ai/benchmarks/use-this-data">Epoch AI</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) · task IDs: <a href="https://github.com/swe-bench/SWE-bench">SWE-bench Verified</a> (MIT) · prices: <a href="https://github.com/pydantic/genai-prices">genai-prices</a> (MIT) · <a href="ATTRIBUTION.md">attribution</a> · data: <a href="snapshot.json">snapshot.json</a><span id="prov"></span></p>
+</div></section>
 
-    <section id="provenance" aria-labelledby="provenance-title" hidden>
-      <h2 id="provenance-title">Inputs</h2>
-      <p>Input hash <code id="input-hash"></code>, price catalogue commit <code id="catalogue-commit"></code>, bootstrap seed <code id="seed"></code> with <span id="resamples"></span> resamples per pair.</p>
-      <h3>Caveats</h3>
-      <ul id="caveats"></ul>
-    </section>
-  </main>
+<script>
+"use strict";
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const NA = "–";
+const SCENARIOS = {swe_bench_verified: "SWE-bench Verified · Epoch AI", synthetic_internal_tickets: "Synthetic private eval"};
+const REASONS = {no_first_party: "Only a reseller price exists, so it takes no part in cost comparisons. Add a price in the overrides file to compare it."};
+// "epoch/claude-opus-4-7@max [harness]" -> "claude-opus-4-7@max"
+const short = label => label.replace(/\s*\[.*\]$/, "").replace(/^[^/]*\//, "");
+const kindOf = text => text.split(":")[0];
+const restOf = text => text.slice(text.indexOf(":") + 1).trim();
 
-  <footer>
-    <h2>Data attribution</h2>
-    <ul>
-      <li>Eval results: <a href="https://epoch.ai/benchmarks/use-this-data">Epoch AI Benchmarking Hub</a>, licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The snapshot is derived from it and carries the same licence.</li>
-      <li>Task IDs: <a href="https://github.com/swe-bench/SWE-bench">SWE-bench Verified</a>, MIT licence. No task content is included.</li>
-      <li>List prices: <a href="https://github.com/pydantic/genai-prices">pydantic/genai-prices</a>, MIT licence.</li>
-      <li>Chart drawn with <a href="https://www.chartjs.org">Chart.js</a> 4.6.1 (MIT), served from this site.</li>
-    </ul>
-    <p>Full details: <a href="ATTRIBUTION.md">ATTRIBUTION.md</a>, a copy of <code>data/ATTRIBUTION.md</code> from the repository.</p>
-  </footer>
+let S, st = {};
+const inScn = () => S.configs.filter(c => c.scenario_id === st.scn);
+const priced = () => inScn().filter(c => c.display.plot);
+const pairOf = (cand, base) => S.pairs.find(p => p.candidate === cand && p.baseline === base);
+const cfg = label => S.configs.find(c => c.label === label);
+// Layout only: a priced point is on the front when no other point is at least as cheap and at least as good, and strictly one of them.
+const dominatedOnPlot = (c, all) => all.some(o => o !== c && o.display.plot.x <= c.display.plot.x && o.display.plot.y >= c.display.plot.y && (o.display.plot.x < c.display.plot.x || o.display.plot.y > c.display.plot.y));
 
-  <script src="vendor/chart-4.6.1.umd.min.js"></script>
-  <script src="app.js"></script>
+function setScenario(scn) {
+  st.scn = scn;
+  st.base = S.baselines[scn];
+  const h = S.headline;
+  const best = priced().filter(c => c.label !== st.base).sort((a, b) => b.pass_rate.float - a.pass_rate.float || (a.label < b.label ? -1 : 1))[0];
+  st.cand = h && h.scenario === scn ? h.candidate : best ? best.label : st.base;
+  const opts = priced().map(c => `<option value="${esc(c.label)}">${esc(short(c.label))}</option>`).join("");
+  $("base").innerHTML = opts; $("cand").innerHTML = opts;
+  for (const b of $("scn").children) b.setAttribute("aria-pressed", b.dataset.scn === scn);
+  const all = inScn(), unpriced = all.length - priced().length;
+  $("meta").innerHTML = `<span><b>${all[0] ? all[0].tasks : 0}</b> tasks</span> · <span><b>${all.length}</b> configurations${unpriced ? `, <b>${unpriced}</b> without a first-party price` : ""}</span>`;
+  takeaways(); render();
+}
+
+function select(base, cand) {
+  if (base) st.base = base;
+  if (cand) st.cand = cand;
+  render();
+}
+
+function render() {
+  $("base").value = st.base; $("cand").value = st.cand;
+  const p = pairOf(st.cand, st.base), d = p && p.display;
+  if (!p) {
+    $("kind").hidden = true;
+    $("headline").textContent = st.cand === st.base ? "Pick two different configurations." : "These two configurations share no tasks.";
+    for (const id of ["f1", "f2", "f3"]) $(id).textContent = NA;
+    $("f1l").textContent = "per extra success"; $("f2l").textContent = "pass-rate change";
+  } else {
+    $("kind").hidden = false; $("kind").textContent = kindOf(d.verdict);
+    $("headline").textContent = `${short(st.cand)} vs ${short(st.base)}: ${restOf(d.verdict)}`;
+    $("f1").textContent = d.cost_per_extra_success || NA;
+    $("f1l").textContent = `per extra success · ${d.delta_cost} per task`;
+    $("f2").textContent = d.delta_pass;
+    $("f2l").textContent = `pass rate, 95% CI ${d.ci}`;
+    $("f3").textContent = d.break_even || NA;
+  }
+  table(); draw();
+}
+
+function table() {
+  const rows = inScn().slice().sort((a, b) => (!a.display.plot) - (!b.display.plot) || b.pass_rate.float - a.pass_rate.float);
+  $("mx").tBodies[0].innerHTML = rows.map(c => {
+    const un = !c.display.plot, p = pairOf(c.label, st.base);
+    const v = c.label === st.base ? "baseline" : un ? '<span class="tag">unpriced</span>'
+      : p ? `<span class="tag${p.verdict === "trade_off" || p.verdict === "dominates" ? " m" : ""}" title="${esc(p.display.verdict)}">${esc(kindOf(p.display.verdict))}</span> ${esc(p.display.delta_pass)}` : NA;
+    const cls = [un ? "dim" : "", c.label === st.base || c.label === st.cand ? "sel" : ""].join(" ");
+    return `<tr class="${cls}" data-l="${esc(c.label)}"><td>${esc(short(c.label))}</td><td>${c.tasks}</td><td>${esc(c.display.pass_rate)}</td><td>${esc(c.display.ci)}</td><td>${esc(c.display.cost_per_task || NA)}</td><td>${esc(c.display.cost_per_success || NA)}</td><td>${esc(c.display.price)}</td><td>${v}</td></tr>`;
+  }).join("");
+}
+
+function niceStep(span, n) {
+  const raw = span / n, mag = 10 ** Math.floor(Math.log10(raw));
+  return [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw);
+}
+
+function draw() {
+  const s = $("chart"), W = s.clientWidth, H = s.clientHeight;
+  if (!W || !S) return;
+  const all = inScn(), pr = priced(), hasUn = all.length > pr.length;
+  const narrow = W < 520, lane = hasUn ? (narrow ? 64 : 84) : 0, L = narrow ? 44 : 52, R = lane + 14, T = 16, B = 40;
+  const ys = all.flatMap(c => [c.display.whisker.low, c.display.whisker.high]);
+  const yStep = niceStep(Math.max(...ys) - Math.min(...ys), narrow ? 4 : 6);
+  const ylo = Math.floor(Math.min(...ys) / yStep) * yStep, yhi = Math.ceil(Math.max(...ys) / yStep) * yStep;
+  const xmaxRaw = Math.max(...pr.map(c => c.display.plot.x)) * 1.08, xStep = niceStep(xmaxRaw, narrow ? 3 : 6), xmax = Math.ceil(xmaxRaw / xStep) * xStep;
+  const X = v => L + v / xmax * (W - L - R), Y = v => T + (1 - (v - ylo) / (yhi - ylo)) * (H - T - B);
+  let g = '<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--mag)"/></marker></defs>';
+  for (let i = 0, v = ylo; v <= yhi + 1e-9; v = ylo + ++i * yStep)
+    g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${+v.toFixed(1)}%</text>`;
+  for (let i = 0, v = 0; v <= xmax + 1e-9; v = ++i * xStep)
+    g += `<text x="${X(v)}" y="${H - 18}" text-anchor="middle">$${+v.toFixed(3)}</text>`;
+  g += `<text x="${(L + W - R) / 2}" y="${H - 2}" text-anchor="middle">cost per task</text>`;
+  if (hasUn) g += `<line x1="${W - lane}" x2="${W - lane}" y1="${T}" y2="${H - B}" stroke="var(--rule)" stroke-dasharray="3 4"/><text x="${W - lane / 2}" y="${H - 18}" text-anchor="middle">unpriced</text>`;
+  const front = pr.filter(c => !dominatedOnPlot(c, pr)).sort((a, b) => a.display.plot.x - b.display.plot.x);
+  g += `<polyline points="${front.map(c => X(c.display.plot.x) + "," + Y(c.display.plot.y)).join(" ")}" fill="none" stroke="var(--ink)" stroke-opacity=".22" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const pos = c => c.display.plot ? [X(c.display.plot.x), Y(c.display.plot.y)] : [W - lane / 2, Y(c.pass_rate.float * 100)];
+  if (st.base !== st.cand && pairOf(st.cand, st.base)) {
+    const [x1, y1] = pos(cfg(st.base)), [x2, y2] = pos(cfg(st.cand)), dx = x2 - x1, dy = y2 - y1, k = 11 / (Math.hypot(dx, dy) || 1);
+    g += `<line x1="${x1 + dx * k}" y1="${y1 + dy * k}" x2="${x2 - dx * k}" y2="${y2 - dy * k}" stroke="var(--mag)" stroke-width="2.5" marker-end="url(#ah)"/>`;
+  }
+  const boxes = [];
+  for (const c of all.slice().sort((a, b) => b.pass_rate.float - a.pass_rate.float)) {
+    const un = !c.display.plot, [cx, cy] = pos(c), sel = c.label === st.base || c.label === st.cand;
+    const col = c.label === st.cand ? "var(--mag)" : sel ? "var(--ink)" : un ? "var(--mute)" : front.includes(c) ? "var(--ink)" : "var(--grey)";
+    g += `<g class="pt" data-l="${esc(c.label)}"><title>${esc(short(c.label))}: ${esc(c.display.pass_rate)} (${esc(c.display.ci)}), ${esc(c.display.cost_per_task || "unpriced")}</title><line x1="${cx}" x2="${cx}" y1="${Y(c.display.whisker.high)}" y2="${Y(c.display.whisker.low)}" stroke="${col}" stroke-width="${sel ? 2 : 1}"/><circle cx="${cx}" cy="${cy}" r="${sel ? 7 : 5}" fill="${un ? "var(--bg)" : col}" stroke="${col}" stroke-width="2"/></g>`;
+    if (narrow && !sel && !front.includes(c)) continue; // hover titles still name every point
+    const name = short(c.label), w = name.length * 6.6, left = (un || cx + 10 + w > W - R) && cx - 10 - w >= 0;
+    let ty = cy + 4, x0 = left ? cx - 10 - w : cx + 10;
+    for (let tries = 0; tries < 6 && boxes.some(b => x0 < b[0] + b[2] && b[0] < x0 + w && Math.abs(ty - b[1]) < 14); tries++) ty += 14;
+    boxes.push([x0, ty, w]);
+    g += `<text x="${left ? cx - 10 : cx + 10}" y="${ty}" text-anchor="${left ? "end" : "start"}" style="fill:${sel ? "var(--ink)" : "var(--mute)"}">${esc(name)}</text>`;
+  }
+  if (front.length > 1) g += `<text x="${L + 6}" y="${T + 12}">— Pareto front</text>`;
+  s.innerHTML = g;
+}
+
+function takeaways() {
+  const base = st.base, items = [];
+  const h = S.headline && S.headline.scenario === st.scn ? S.headline : null;
+  const top = h ? h.candidate : priced().filter(c => c.label !== base).sort((a, b) => b.pass_rate.float - a.pass_rate.float)[0]?.label;
+  const tp = top && pairOf(top, base);
+  if (tp) items.push({m: true, b: `${short(top)}: ${tp.display.cost_per_extra_success ? tp.display.cost_per_extra_success + " per extra success" : kindOf(tp.display.verdict).toLowerCase()}`,
+    s: `Best pass rate here. Against ${short(base)}: ${tp.display.delta_pass} (95% CI ${tp.display.ci}) for ${tp.display.delta_cost} per task${tp.display.break_even ? `; worth it if each extra success saves more than ${tp.display.break_even} of staff time` : ""}.`, p: [base, top]});
+  const dom = S.pairs.filter(p => p.baseline === base && p.verdict === "dominated" && cfg(p.candidate).scenario_id === st.scn);
+  if (dom.length) items.push({b: dom.length > 1 ? `${dom.length} configurations are dominated` : `${short(dom[0].candidate)} is dominated`, s: `${dom.length > 1 ? dom.map(p => short(p.candidate)).join(", ") + ": each is" : "It is"} no cheaper than ${short(base)} and not reliably better.`, p: [base, dom[0].candidate]});
+  for (const c of inScn().filter(c => !c.display.plot))
+    items.push({b: `${short(c.label)}: ${c.display.pass_rate}, unpriced`, s: REASONS[c.unpriced_reason] || c.display.price});
+  const models = new Set(inScn().map(c => c.config.model));
+  const ov = S.overrides_applied.filter(o => models.has(o.match.model));
+  if (ov.length) items.push({b: `${ov.length} price${ov.length > 1 ? "s" : ""} from the overrides file`, s: [...new Set(ov.map(o => o.source))].join("; ") + "."});
+  $("take").innerHTML = items.map(i => `<div class="item${i.m ? " m" : ""}"><b>${esc(i.b)}</b><span>${esc(i.s)}</span>${i.p ? `<button type="button" data-b="${esc(i.p[0])}" data-c="${esc(i.p[1])}">Show ${esc(short(i.p[1]))} vs ${esc(short(i.p[0]))}</button>` : ""}</div>`).join("");
+  const own = new Set(inScn().flatMap(c => c.caveats)), anyOwn = new Set(S.configs.flatMap(c => c.caveats));
+  const cav = S.caveats.filter(c => own.has(c) || !anyOwn.has(c));
+  $("cav").querySelector("ul").innerHTML = cav.map(c => `<li>${esc(c)}</li>`).join("");
+  $("cav").querySelector("summary").textContent = `Caveats (${cav.length})`;
+}
+
+function init(snapshot) {
+  S = snapshot;
+  const scns = [...new Set(S.configs.map(c => c.scenario_id))].filter(s => S.baselines[s]);
+  scns.sort((a, b) => (b === "swe_bench_verified") - (a === "swe_bench_verified") || (a < b ? -1 : 1));
+  $("scn").innerHTML = scns.map(s => `<button type="button" data-scn="${esc(s)}">${esc(SCENARIOS[s] || s)}</button>`).join("");
+  $("scn").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setScenario(b.dataset.scn); });
+  $("base").addEventListener("change", () => select($("base").value));
+  $("cand").addEventListener("change", () => select(null, $("cand").value));
+  $("take").addEventListener("click", e => { const b = e.target.closest("button"); if (b) select(b.dataset.b, b.dataset.c); });
+  $("mx").tBodies[0].addEventListener("click", e => { const r = e.target.closest("tr"); if (r && cfg(r.dataset.l).display.plot) select(null, r.dataset.l); });
+  $("chart").addEventListener("click", e => { const p = e.target.closest(".pt"); if (p && cfg(p.dataset.l).display.plot) select(null, p.dataset.l); });
+  $("rate").textContent = S.hourly_rate.assumption;
+  $("prov").textContent = ` · input ${S.inputs.input_hash.slice(0, 12)}, seed ${S.seed}, ${S.resamples} resamples`;
+  new ResizeObserver(draw).observe($("chart"));
+  setScenario(scns[0]);
+}
+
+fetch("snapshot.json").then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }).then(init)
+  .catch(err => { $("headline").textContent = `Could not load snapshot.json (${err.message}). Run \`mise run site\` first.`; });
+}
+</script>
 </body>
 </html>

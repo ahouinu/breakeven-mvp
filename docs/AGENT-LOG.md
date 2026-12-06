@@ -164,3 +164,15 @@ The hope was to avoid the logs by using `swe_bench_verified.csv`. It has one row
 - One agent log instead of a separate AI log.
 
 Fixed choices recorded in the PRD: Python 3.14, genai-prices pinned at `196a8bf8`, Epoch `epoch` maps to `trial = epoch - 1`, MIT for code with `data/` under its own notice.
+
+### Decision: page redesign, SVG chart instead of Chart.js
+
+The page now follows a research mock-up: a dark hero band with the selected pair's verdict and three figures, baseline and candidate pickers, a hand-drawn SVG Pareto scatter, generated takeaways, and a configurations table. It stays display-only:
+
+- The pickers look up the matching entry in `pairs` and show its `display` strings. Every ordered pair in both scenarios resolves (54 of 54, checked in the browser).
+- The mock-up drew whiskers from a Wilson interval computed in JS. Instead each config now carries `ci_low`/`ci_high`, a seeded bootstrap over its tasks computed in Python (snapshot schema 3). These are unpaired and serve the plot only; comparisons still use the paired CI.
+- Pareto-front membership is a plain comparison of the plotted numbers: layout, not statistics.
+- One break-even figure at the snapshot's single assumed rate, stated once. The mock-up's $60/$100/$150 bands are gone.
+- Dropped: the mock-up's "in-region +10%" toggle. It would need cost maths in JS or precomputed variants in the snapshot, and the PRD lists neither.
+- Chart.js and `site/vendor/` are removed; the SVG replaces them. The mock-up's Red Hat fonts were not self-hosted; the page uses the system font stack, so it loads nothing from Google Fonts or any CDN.
+- A scenario switcher shows the synthetic private eval; SWE-bench Verified is the default.

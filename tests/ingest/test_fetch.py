@@ -12,6 +12,7 @@ from typing import Any
 
 import httpx2
 import pytest
+from typer.testing import CliRunner
 
 from cost_pipeline.ingest.epoch import ROW_FIELDS, EpochRow
 from cost_pipeline.ingest.fetch import (
@@ -20,6 +21,7 @@ from cost_pipeline.ingest.fetch import (
     LOG_URL,
     FetchError,
     RetryPolicy,
+    app,
     extract_run,
     fetch_all,
     keep_newest,
@@ -350,3 +352,16 @@ def test_a_run_missing_from_the_inventory_stops_the_fetch() -> None:
     server = Server({"run1": b""})
     with pytest.raises(FetchError, match="run2 is not in"):
         _run(server, ["run2"], sleep=FakeSleep())
+
+
+def test_cli_rejects_a_concurrency_below_one() -> None:
+    result = CliRunner().invoke(app, ["--concurrency", "0"])
+    assert result.exit_code == 2
+    assert "concurrency" in result.output
+
+
+def test_cli_help_lists_its_options() -> None:
+    result = CliRunner().invoke(app, ["--help"])
+    assert result.exit_code == 0
+    assert "--concurrency" in result.output
+    assert "--out" in result.output

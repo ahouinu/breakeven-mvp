@@ -12,7 +12,6 @@ transcripts, patches, test output, score explanations and metadata never leave t
     uv run --group fetch python -m cost_pipeline.ingest.fetch [--out data/epoch] [--concurrency 4]
 """
 
-import argparse
 import asyncio
 import csv
 import datetime
@@ -27,9 +26,10 @@ import zipfile
 from collections.abc import Awaitable, Callable, Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
 import httpx2
+import typer
 
 from cost_pipeline.ingest.epoch import SCENARIO, USAGE_FIELDS, EpochRow
 
@@ -129,6 +129,7 @@ MEMBERS = ("header.json", "summaries.json")
 CONTENT_RANGE = re.compile(r"bytes (\d+)-(\d+)/(\d+)")
 RETRY_ERRORS = (httpx2.TimeoutException, httpx2.NetworkError, httpx2.RemoteProtocolError)
 TIMEOUT = httpx2.Timeout(60.0, connect=10.0)
+DEFAULT_CONCURRENCY = 4
 
 
 @dataclass(frozen=True)
@@ -338,7 +339,7 @@ async def _fetch_run(
 async def fetch_all(
     run_ids: Iterable[str] = RUN_IDS,
     *,
-    concurrency: int = 4,
+    concurrency: int = DEFAULT_CONCURRENCY,
     transport: httpx2.AsyncBaseTransport | None = None,
     policy: RetryPolicy = RetryPolicy(),
     sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
@@ -362,28 +363,31 @@ async def fetch_all(
     return csv_sha256, runs, sources
 
 
-def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--out", type=Path, default=Path("data/epoch"))
-    parser.add_argument("--concurrency", type=int, default=4, help="concurrent range requests")
-    args = parser.parse_args(argv)
-    if args.concurrency < 1:
-        parser.error("--concurrency must be at least 1")
+app = typer.Typer(help=__doc__.splitlines()[0], add_completion=False)
 
-    csv_sha256, runs, sources = asyncio.run(fetch_all(concurrency=args.concurrency))
+
+@app.command()
+def fetch(
+    out: Annotated[Path, typer.Option(help="Output directory.")] = Path("data/epoch"),
+    concurrency: Annotated[
+        int, typer.Option(min=1, help="Concurrent range requests.")
+    ] = DEFAULT_CONCURRENCY,
+) -> None:
+    """Rebuild the Epoch fixture and its source record from Epoch's logs."""
+    csv_sha256, runs, sources = asyncio.run(fetch_all(concurrency=concurrency))
     for run_id, source in sources.items():
-        print(run_id, source)
+        typer.echo(f"{run_id} {source}", err=True)
 
-    args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / f"{SCENARIO}.jsonl").write_text(to_jsonl(keep_newest(runs)), encoding="utf-8")
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"{SCENARIO}.jsonl").write_text(to_jsonl(keep_newest(runs)), encoding="utf-8")
     source = {
         "fetched_on": datetime.date.today().isoformat(),
         "inventory": {"url": CSV_URL, "member": CSV_MEMBER, "sha256": csv_sha256},
         "log_url": LOG_URL,
         "runs": sources,
     }
-    (args.out / "source.json").write_text(json.dumps(source, indent=2, sort_keys=True) + "\n")
+    (out / "source.json").write_text(json.dumps(source, indent=2, sort_keys=True) + "\n")
 
 
 if __name__ == "__main__":
-    main()
+    app()

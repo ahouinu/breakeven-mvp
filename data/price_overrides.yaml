@@ -1,0 +1,11 @@
+# Everything that changes a genai-prices list price (docs/PRD.md §6).
+# Money and rates are quoted strings, in USD per million tokens.
+
+overrides:
+  # SYNTHETIC. A fictional negotiated rate for the fictional internal gateway in
+  # examples/private_eval.jsonl. Not a real contract or quote.
+  - kind: price
+    match: {provider: anthropic, model: claude-sonnet-4-6, harness: internal-gateway}
+    source: "synthetic: fictional negotiated gateway rate for the private-eval demo"
+    effective_date: 2026-12-01
+    prices: {input: "2.40", cache_read: "0.24", cache_write: "3.00", output: "12.00"}

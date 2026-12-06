@@ -1,0 +1,6 @@
+.claude
+.internal
+.venv
+__pycache__
+.DS_Store
+TASK.md

@@ -8,6 +8,19 @@ Decisions, dead ends and caught AI mistakes, newest first. Work tracking lives e
 
 One steering session held the plan, reviewed every branch and merged only on the owner's word. Each build block ran in its own session and git worktree, briefed with the files, the rules and what done looks like, and reported back for review. Public wording went through a second model, Neon (Antigravity's `agy` CLI), for a plain-English pass; its diffs were checked so no fact changed. The internal tracker stayed out of the repo; this file is the public trail.
 
+### Recorded: v0.1.0, and the project closes
+
+The last commit on `main` is tagged `v0.1.0`. The project was timeboxed to a day and no further changes are planned; the README says so. Dropped rather than squeezed in: narrowing the `--format rich` table for 80-column terminals, and reading inputs from stdin. Both are listed as limitations.
+
+### Decision: README for a finished project
+
+- Four badges only: CI, code licence (MIT), data licence (CC BY 4.0) and Python 3.14. More would be noise.
+- The live page is linked at the top, with a note that the project is timeboxed and finished.
+- Screenshots of the page, the CLI report and the `browse` TUI, captured by the owner. The TUI is an SVG from Textual's own export, so it stays sharp. The three images were checked for paths or personal details before commit.
+- The `pages` job left `ci.yml`, since the page is published from the `gh-pages` branch. The README and PRD say only that, without guessing why the Actions deploy failed.
+- `mise run browse` and `mise run preview` replace the raw `uv run` and `python -m http.server` lines.
+- `uv.toml` holds only a commented `[[index]]` example, so uv keeps using PyPI until a reader behind a corporate proxy points it at an internal package index. `pyproject.toml` has no `[tool.uv]` table for it to override.
+
 ### Dead end: Pages deploy through GitHub Actions
 
 The `pages` job built and uploaded the site, then GitHub failed the deployment twice with only "Deployment failed, try again later". The API gave no more detail, and the Pages settings were correct. The cause was not investigated further.

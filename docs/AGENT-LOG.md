@@ -176,3 +176,15 @@ The page now follows a research mock-up: a dark hero band with the selected pair
 - Dropped: the mock-up's "in-region +10%" toggle. It would need cost maths in JS or precomputed variants in the snapshot, and the PRD lists neither.
 - Chart.js and `site/vendor/` are removed; the SVG replaces them. The mock-up's Red Hat fonts were not self-hosted; the page uses the system font stack, so it loads nothing from Google Fonts or any CDN.
 - A scenario switcher shows the synthetic private eval; SWE-bench Verified is the default.
+
+### Decision: plainer page, short names, stepped Pareto front
+
+A second pass on the page, aimed at saying less and showing the front clearly:
+
+- Neutral greys on white, with a matching dark mode through `light-dark()`. One blue accent marks the Pareto front only; the selected pair is ringed in ink (dashed for the baseline). The oxford-blue band and magenta are gone.
+- The headline is the verdict alone ("Reliably better, at a higher cost."); the pickers above it name the pair. Four figures with short labels. The hourly rate appears once, in the break-even label.
+- Short names come from a lookup keyed by model id in the page, with effort appended when it is not the default or when one model has several efforts in a scenario. Unknown ids fall back to the id without its date suffix. A `short` field in the snapshot was not needed: the names are display only.
+- The front is a step line (with a budget between two front points, the cheaper one is the best you can buy), and the region it dominates is shaded. Front points are solid, dominated points hollow, whiskers faint. Cost uses a log axis when the dearest config costs more than four times the cheapest.
+- Labels are placed greedily: the selected pair first, then the front, then the rest, trying spots around each point and avoiding other points, labels and the pair arrow. A label with no free spot shows on hover or keyboard focus. Points are focusable buttons with a full description.
+- Takeaways shrink to the front's members and a dominated count. The table drops the tasks, range and price columns; the range sits beside the pass rate and an override price is marked beside the cost.
+- The table's "dominated" verdict is the pipeline's paired verdict against the baseline, not the chart's point-estimate front, so a front point (Gemini 3.5 Flash high) can read "dominated" against DeepSeek V4 Pro max. Left as is: both are stated by their own source.

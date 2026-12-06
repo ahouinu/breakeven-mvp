@@ -7,104 +7,118 @@
 <meta name="description" content="Is the dearer model configuration worth it? Eval pass rates joined with list prices.">
 <style>
 /* Display only: every number and string comes precomputed from snapshot.json (PRD §8). */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0b1f4b,#e6ebf7);--mute:light-dark(#5a6478,#9aa6c2);--rule:light-dark(#e2e6ee,#1c2a4d);--band:light-dark(#0b1f4b,#0a1a44);--mag:light-dark(#e0115f,#ff4f8f);--grey:light-dark(#b3bac8,#4a5878);--soft:light-dark(#f4f6fa,#0d1838)}
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#111112);--ink:light-dark(#18181a,#ededee);--mute:light-dark(#6b6b70,#9c9ca3);
+  --faint:light-dark(#a8a8ae,#5c5c63);--rule:light-dark(#e6e6e8,#2a2a2e);--wash:light-dark(#f4f4f5,#1b1b1e);
+  --acc:light-dark(#1d5fc2,#7fb0ff)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
-h1,h2,.num{letter-spacing:-.02em}
-a{color:inherit}
-.band{padding:clamp(22px,3.2vw,44px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-:focus-visible{outline:3px solid #ff4f8f;outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:inherit;text-underline-offset:2px;text-decoration-color:var(--faint)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(4vw,16px)}
+section{padding:clamp(28px,4vw,48px) 0}
+section+section{border-top:1px solid var(--rule)}
+.num,td{font-variant-numeric:tabular-nums}
 
-.hero{background:var(--band);color:#fff}
-.meta{font-size:14px;color:#b9c4e0;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
-.meta b{color:#fff;font-weight:600}
-.seg{display:inline-flex;border:1px solid #2c4580;border-radius:8px;overflow:hidden}
-.seg button{font:inherit;font-size:14px;background:none;border:0;color:#dfe5f3;padding:8px 12px;min-height:40px;cursor:pointer}
-.seg button[aria-pressed=true]{background:#13295e;color:#fff;font-weight:600}
-.kind{display:inline-block;margin-top:20px;font-size:13px;font-weight:600;border:1px solid #ff4f8f;color:#ff8fb6;border-radius:99px;padding:1px 10px}
-.hero h1{font-size:clamp(26px,3.2vw,42px);line-height:1.08;margin:8px 0 0;font-weight:800;max-width:26ch;text-wrap:balance;overflow-wrap:anywhere}
-.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 48px;align-items:end;margin-top:6px}
-.figs{display:grid;gap:20px;padding-bottom:6px}
-.figs .num{display:block;font-size:clamp(26px,3vw,38px);font-weight:800;line-height:1;white-space:nowrap}
-.figs .num.m{color:#ff4f8f}
-.figs small{font-size:13px;color:#b9c4e0}
-.pick{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:22px}
-.pick label{font-size:13px;color:#b9c4e0;display:block;margin-bottom:4px}
-.pick select{font:500 16px system-ui,sans-serif;min-height:44px;max-width:100%;padding:8px 10px;border-radius:8px;border:1px solid #2c4580;background:#13295e;color:#fff}
-.vs{color:#b9c4e0;padding-bottom:10px}
-.rate{font-size:13px;color:#b9c4e0;margin:18px 0 0}
-@media(max-width:820px){.hrow{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr))}.pick>div{flex:1 1 100%}.pick select{width:100%}.vs{display:none}}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px;padding-top:24px}
+.brand{font-weight:650;letter-spacing:-.01em}
+.brand small{font-weight:400;color:var(--mute);margin-left:8px}
+.seg{display:inline-flex;gap:4px}
+.seg button{font:inherit;font-size:14px;background:none;border:1px solid transparent;border-radius:99px;color:var(--mute);padding:6px 12px;min-height:36px;cursor:pointer}
+.seg button[aria-pressed=true]{border-color:var(--ink);color:var(--ink)}
 
-.main .wrap{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:36px}
-.fig{position:relative;min-height:420px}
-.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-svg text{font:13px system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
-svg .pt{cursor:pointer}
-.tk{display:grid;gap:14px;align-content:start}
-.tk h2,.tbl h2{font-size:20px;margin:0}
-.item{border-left:3px solid var(--grey);padding:4px 0 4px 14px}
-.item.m{border-color:var(--mag)}
-.item b{display:block;font-weight:700;font-size:17px;overflow-wrap:anywhere}
-.item span{font-size:14px;color:var(--mute);display:block}
-.item button{display:block;margin-top:4px;background:none;border:0;padding:0;min-height:32px;font:600 14px system-ui,sans-serif;color:var(--mag);cursor:pointer;text-align:left}
-@media(max-width:860px){.main .wrap{grid-template-columns:minmax(0,1fr)}.fig{min-height:340px}}
+.pick{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;color:var(--mute);font-size:15px}
+.pick select{font:inherit;font-weight:600;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--faint);border-radius:0;padding:6px 2px;min-height:40px;max-width:100%;cursor:pointer}
+h1{font:600 clamp(30px,4.6vw,52px)/1.08 ui-serif,"Iowan Old Style","Palatino Linotype",Georgia,serif;letter-spacing:-.015em;margin:14px 0 0;max-width:22ch;text-wrap:balance}
+.kind{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-top:28px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:36px;border-top:1px solid var(--rule)}
+.figs>div{padding:16px 16px 0 0}
+.figs>div+div{padding-left:16px;border-left:1px solid var(--rule)}
+.figs .num{display:block;font-size:clamp(24px,3vw,34px);font-weight:600;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+.figs small{display:block;font-size:13px;color:var(--mute);margin-top:4px}
+@media(max-width:700px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.figs>div:nth-child(3){border-left:0;padding-left:0}.figs>div:nth-child(n+3){margin-top:12px;border-top:1px solid var(--rule)}}
 
-.tbl h2{margin-bottom:10px}
+.fig{position:relative;height:clamp(340px,52vw,500px)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:12px system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+svg text.lab{font-size:12.5px;fill:var(--ink)}
+svg text.lab.dim{fill:var(--mute)}
+svg text.sel{font-weight:650}
+.pt{cursor:pointer;outline:none}
+.pt .hov{opacity:0;transition:opacity .12s}
+.pt:hover .hov,.pt:focus-visible .hov{opacity:1}
+.pt:focus-visible circle.dot{stroke:var(--acc);stroke-width:3}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px;color:var(--mute);margin:0 0 10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend svg{width:22px;height:12px;overflow:visible}
+.take{list-style:none;margin:20px 0 0;padding:0;font-size:15px;display:grid;gap:6px}
+.take li{color:var(--mute)}
+.take b{color:var(--ink);font-weight:600}
+
+h2{font-size:15px;font-weight:600;margin:0 0 12px}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{padding:10px 8px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
-th{font-weight:600;font-size:13px;color:var(--mute)}
+th,td{padding:10px 10px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th{font-weight:500;font-size:13px;color:var(--mute)}
 th:first-child,td:first-child,th:last-child,td:last-child{text-align:left}
-td{font-variant-numeric:tabular-nums}
+td:first-child{padding-left:0}
+td small{color:var(--mute);font-size:12px;margin-left:6px}
 tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--wash)}
 tr.dim td{color:var(--mute)}
-tr.sel td{background:var(--soft)}
-.tag{font-size:12px;border:1px solid var(--rule);border-radius:99px;padding:1px 8px}
-.tag.m{border-color:var(--mag);color:var(--mag)}
-details{font-size:14px;color:var(--mute);margin-top:16px}
+tr.sel td:first-child{font-weight:650}
+tr.sel td:first-child::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin:0 8px 1px 0}
+tr.base td:first-child::after{content:"baseline";font-size:12px;font-weight:400;color:var(--mute);margin-left:8px}
+.v{color:var(--mute)}
+details{font-size:14px;color:var(--mute);margin-top:20px}
+summary{cursor:pointer}
 details ul{margin:8px 0 0;padding-left:20px}
-.foot{font-size:13px;color:var(--mute);border-top:1px solid var(--rule);margin-top:28px;padding-top:14px}
-.notice{padding:16px;border:1px solid var(--rule);border-radius:8px}
-@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+.foot{font-size:13px;color:var(--mute);margin:20px 0 0;line-height:1.7}
+.notice{padding:16px;border:1px solid var(--rule)}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 6px}td:first-child,td.v{white-space:normal}tr.base td:first-child::after{display:block;margin:0}.hide-s,td small{display:none}}
 </style>
 </head>
 <body>
 <noscript><p class="notice">This page reads <a href="snapshot.json">snapshot.json</a> with JavaScript. Without it, open that file directly.</p></noscript>
 
-<section class="band hero"><div class="wrap">
-  <div class="meta"><span class="seg" id="scn" role="group" aria-label="Scenario"></span><span id="meta"></span></div>
-  <div class="hrow">
-    <div>
-      <span class="kind" id="kind" hidden></span>
-      <h1 id="headline" role="status">Loading snapshot…</h1>
-      <div class="pick">
-        <div><label for="base">Baseline</label><select id="base"></select></div>
-        <span class="vs">vs</span>
-        <div><label for="cand">Candidate</label><select id="cand"></select></div>
-      </div>
-    </div>
-    <div class="figs">
-      <div><span class="num m" id="f1">–</span><small id="f1l">per extra success</small></div>
-      <div><span class="num" id="f2">–</span><small id="f2l">pass-rate change</small></div>
-      <div><span class="num" id="f3">–</span><small>break-even staff time</small></div>
-    </div>
+<div class="wrap">
+<header>
+  <div class="brand">breakeven<small id="meta"></small></div>
+  <div class="seg" id="scn" role="group" aria-label="Scenario"></div>
+</header>
+
+<section aria-labelledby="headline">
+  <div class="pick">
+    <select id="cand" aria-label="Candidate"></select><span>vs</span><select id="base" aria-label="Baseline"></select>
   </div>
-  <p class="rate" id="rate"></p>
-</div></section>
+  <div class="kind" id="kind"></div>
+  <h1 id="headline" role="status">Loading snapshot…</h1>
+  <div class="figs">
+    <div><span class="num" id="f1">–</span><small id="f1l">pass rate</small></div>
+    <div><span class="num" id="f2">–</span><small>cost per task</small></div>
+    <div><span class="num" id="f3">–</span><small>per extra success</small></div>
+    <div><span class="num" id="f4">–</span><small id="f4l">break-even</small></div>
+  </div>
+</section>
 
-<section class="band main"><div class="wrap">
-  <div class="fig"><svg id="chart" role="img" aria-label="Cost per task against pass rate for each configuration, with 95% whiskers. The configurations table holds the same numbers."></svg></div>
-  <div class="tk"><h2>Takeaways</h2><div class="tk" id="take"></div></div>
-</div></section>
+<section aria-label="Chart">
+  <div class="legend" aria-hidden="true">
+    <span><svg viewBox="0 0 22 12"><path d="M1 10H11V2H21" fill="none" stroke="var(--acc)" stroke-width="2"/></svg>Pareto front</span>
+    <span><svg viewBox="0 0 22 12"><rect x="1" y="1" width="20" height="10" fill="var(--wash)"/><circle cx="11" cy="6" r="3.5" fill="var(--bg)" stroke="var(--faint)" stroke-width="1.5"/></svg>dominated</span>
+    <span><svg viewBox="0 0 22 12"><line x1="11" x2="11" y1="0" y2="12" stroke="var(--faint)"/></svg>95% range</span>
+  </div>
+  <div class="fig"><svg id="chart" role="img" aria-label="Pass rate against cost per task for each configuration. The table below holds the same numbers."></svg></div>
+  <ul class="take" id="take"></ul>
+</section>
 
-<section class="band tbl" style="padding-top:0"><div class="wrap">
-  <h2>Configurations</h2>
-  <div class="scroll"><table id="mx"><thead><tr><th scope="col">Configuration</th><th scope="col">Tasks</th><th scope="col">Pass rate</th><th scope="col">95% range</th><th scope="col">Cost / task</th><th scope="col">Cost / success</th><th scope="col">Price</th><th scope="col">Verdict vs baseline</th></tr></thead><tbody></tbody></table></div>
+<section aria-labelledby="th">
+  <h2 id="th">Configurations</h2>
+  <div class="scroll"><table id="mx"><thead><tr><th scope="col">Configuration</th><th scope="col">Pass rate</th><th scope="col">Cost / task</th><th scope="col" class="hide-s">Cost / success</th><th scope="col">vs baseline</th></tr></thead><tbody></tbody></table></div>
   <details id="cav"><summary>Caveats</summary><ul></ul></details>
-  <p class="foot" id="foot">Eval results: <a href="https://epoch.ai/benchmarks/use-this-data">Epoch AI</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) · task IDs: <a href="https://github.com/swe-bench/SWE-bench">SWE-bench Verified</a> (MIT) · prices: <a href="https://github.com/pydantic/genai-prices">genai-prices</a> (MIT) · <a href="ATTRIBUTION.md">attribution</a> · data: <a href="snapshot.json">snapshot.json</a><span id="prov"></span></p>
-</div></section>
+  <p class="foot">Eval results: <a href="https://epoch.ai/benchmarks/use-this-data">Epoch AI</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) · task IDs: <a href="https://github.com/swe-bench/SWE-bench">SWE-bench Verified</a> (MIT) · prices: <a href="https://github.com/pydantic/genai-prices">genai-prices</a> (MIT) · <a href="ATTRIBUTION.md">attribution</a> · data: <a href="snapshot.json">snapshot.json</a><span id="prov"></span></p>
+</section>
+</div>
 
 <script>
 "use strict";
@@ -112,20 +126,32 @@ details ul{margin:8px 0 0;padding-left:20px}
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const NA = "–";
-const SCENARIOS = {swe_bench_verified: "SWE-bench Verified · Epoch AI", synthetic_internal_tickets: "Synthetic private eval"};
-const REASONS = {no_first_party: "Only a reseller price exists, so it takes no part in cost comparisons. Add a price in the overrides file to compare it."};
-// "epoch/claude-opus-4-7@max [harness]" -> "claude-opus-4-7@max"
-const short = label => label.replace(/\s*\[.*\]$/, "").replace(/^[^/]*\//, "");
+const SCENARIOS = {swe_bench_verified: "SWE-bench Verified", synthetic_internal_tickets: "Private eval (synthetic)"};
+// Display names by model id; unknown ids fall back to the id without a date suffix.
+const NAMES = {"claude-opus-4-7": "Opus 4.7", "claude-sonnet-4-6": "Sonnet 4.6", "gpt-5-2025-08-07": "GPT-5", "gpt-5.4-2026-03-05": "GPT-5.4",
+  "deepseek-v4-pro": "DeepSeek V4 Pro", "gemini-3.5-flash": "Gemini 3.5 Flash", "qwen3.7-max": "Qwen 3.7 Max",
+  "synthetic-model-a": "Model A", "synthetic-model-b": "Model B", "synthetic-model-c": "Model C"};
 const kindOf = text => text.split(":")[0];
-const restOf = text => text.slice(text.indexOf(":") + 1).trim();
+const restOf = text => { const r = text.slice(text.indexOf(":") + 1).trim(); return r[0].toUpperCase() + r.slice(1); };
 
-let S, st = {};
+let S, st = {}, names = new Map();
 const inScn = () => S.configs.filter(c => c.scenario_id === st.scn);
 const priced = () => inScn().filter(c => c.display.plot);
 const pairOf = (cand, base) => S.pairs.find(p => p.candidate === cand && p.baseline === base);
 const cfg = label => S.configs.find(c => c.label === label);
-// Layout only: a priced point is on the front when no other point is at least as cheap and at least as good, and strictly one of them.
+const nm = label => names.get(label) || label;
+// Layout only: a priced point is off the front when another is at least as cheap and as good, and strictly one of them.
 const dominatedOnPlot = (c, all) => all.some(o => o !== c && o.display.plot.x <= c.display.plot.x && o.display.plot.y >= c.display.plot.y && (o.display.plot.x < c.display.plot.x || o.display.plot.y > c.display.plot.y));
+
+function nameAll() {
+  const count = {};
+  for (const c of S.configs) { const k = c.scenario_id + "|" + c.config.model; count[k] = (count[k] || 0) + 1; }
+  for (const c of S.configs) {
+    const m = c.config.model, e = c.config.effort, base = NAMES[m] || m.replace(/-\d{4}-\d{2}-\d{2}$/, "");
+    const showEffort = e && (count[c.scenario_id + "|" + m] > 1 || !["default", "medium"].includes(e));
+    names.set(c.label, showEffort ? `${base} ${e}` : base);
+  }
+}
 
 function setScenario(scn) {
   st.scn = scn;
@@ -133,12 +159,12 @@ function setScenario(scn) {
   const h = S.headline;
   const best = priced().filter(c => c.label !== st.base).sort((a, b) => b.pass_rate.float - a.pass_rate.float || (a.label < b.label ? -1 : 1))[0];
   st.cand = h && h.scenario === scn ? h.candidate : best ? best.label : st.base;
-  const opts = priced().map(c => `<option value="${esc(c.label)}">${esc(short(c.label))}</option>`).join("");
+  const opts = priced().slice().sort((a, b) => nm(a.label).localeCompare(nm(b.label))).map(c => `<option value="${esc(c.label)}">${esc(nm(c.label))}</option>`).join("");
   $("base").innerHTML = opts; $("cand").innerHTML = opts;
   for (const b of $("scn").children) b.setAttribute("aria-pressed", b.dataset.scn === scn);
-  const all = inScn(), unpriced = all.length - priced().length;
-  $("meta").innerHTML = `<span><b>${all[0] ? all[0].tasks : 0}</b> tasks</span> · <span><b>${all.length}</b> configurations${unpriced ? `, <b>${unpriced}</b> without a first-party price` : ""}</span>`;
-  takeaways(); render();
+  const all = inScn();
+  $("meta").textContent = `${all[0] ? all[0].tasks : 0} tasks · ${all.length} configurations`;
+  caveats(); render();
 }
 
 function select(base, cand) {
@@ -151,111 +177,171 @@ function render() {
   $("base").value = st.base; $("cand").value = st.cand;
   const p = pairOf(st.cand, st.base), d = p && p.display;
   if (!p) {
-    $("kind").hidden = true;
-    $("headline").textContent = st.cand === st.base ? "Pick two different configurations." : "These two configurations share no tasks.";
-    for (const id of ["f1", "f2", "f3"]) $(id).textContent = NA;
-    $("f1l").textContent = "per extra success"; $("f2l").textContent = "pass-rate change";
+    $("kind").textContent = "";
+    $("headline").textContent = st.cand === st.base ? "Pick two different configurations." : "These two share no tasks.";
+    for (const id of ["f1", "f2", "f3", "f4"]) $(id).textContent = NA;
+    $("f1l").textContent = "pass rate";
   } else {
-    $("kind").hidden = false; $("kind").textContent = kindOf(d.verdict);
-    $("headline").textContent = `${short(st.cand)} vs ${short(st.base)}: ${restOf(d.verdict)}`;
-    $("f1").textContent = d.cost_per_extra_success || NA;
-    $("f1l").textContent = `per extra success · ${d.delta_cost} per task`;
-    $("f2").textContent = d.delta_pass;
-    $("f2l").textContent = `pass rate, 95% CI ${d.ci}`;
-    $("f3").textContent = d.break_even || NA;
+    $("kind").textContent = kindOf(d.verdict);
+    $("headline").textContent = restOf(d.verdict);
+    $("f1").textContent = d.delta_pass;
+    $("f1l").textContent = `pass rate · 95% CI ${d.ci.replace(/^\[|\]$/g, "")}`;
+    $("f2").textContent = d.delta_cost;
+    $("f3").textContent = d.cost_per_extra_success || NA;
+    $("f4").textContent = d.break_even || NA;
   }
-  table(); draw();
+  $("f4l").textContent = `break-even at $${S.hourly_rate.usd_per_hour}/h (assumed)`;
+  table(); takeaways(); draw();
 }
 
 function table() {
   const rows = inScn().slice().sort((a, b) => (!a.display.plot) - (!b.display.plot) || b.pass_rate.float - a.pass_rate.float);
   $("mx").tBodies[0].innerHTML = rows.map(c => {
-    const un = !c.display.plot, p = pairOf(c.label, st.base);
-    const v = c.label === st.base ? "baseline" : un ? '<span class="tag">unpriced</span>'
-      : p ? `<span class="tag${p.verdict === "trade_off" || p.verdict === "dominates" ? " m" : ""}" title="${esc(p.display.verdict)}">${esc(kindOf(p.display.verdict))}</span> ${esc(p.display.delta_pass)}` : NA;
-    const cls = [un ? "dim" : "", c.label === st.base || c.label === st.cand ? "sel" : ""].join(" ");
-    return `<tr class="${cls}" data-l="${esc(c.label)}"><td>${esc(short(c.label))}</td><td>${c.tasks}</td><td>${esc(c.display.pass_rate)}</td><td>${esc(c.display.ci)}</td><td>${esc(c.display.cost_per_task || NA)}</td><td>${esc(c.display.cost_per_success || NA)}</td><td>${esc(c.display.price)}</td><td>${v}</td></tr>`;
+    const un = !c.display.plot, p = pairOf(c.label, st.base), isBase = c.label === st.base;
+    const v = isBase ? "" : un ? "unpriced" : p ? `${esc(p.display.delta_pass)} · ${esc(kindOf(p.display.verdict).toLowerCase())}` : NA;
+    const cls = [un ? "dim" : "", c.label === st.cand ? "sel" : "", isBase ? "base" : ""].join(" ");
+    const ov = c.basis === "override" ? ' <small title="Price from the overrides file">override</small>' : "";
+    return `<tr class="${cls}" data-l="${esc(c.label)}"><td>${esc(nm(c.label))}</td><td>${esc(c.display.pass_rate)}<small>${esc(c.display.ci)}</small></td><td>${esc(c.display.cost_per_task || NA)}${ov}</td><td class="hide-s">${esc(c.display.cost_per_success || NA)}</td><td class="v"${p ? ` title="${esc(p.display.verdict)}"` : ""}>${v}</td></tr>`;
   }).join("");
 }
 
-function niceStep(span, n) {
-  const raw = span / n, mag = 10 ** Math.floor(Math.log10(raw));
-  return [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw);
-}
-
-function draw() {
-  const s = $("chart"), W = s.clientWidth, H = s.clientHeight;
-  if (!W || !S) return;
-  const all = inScn(), pr = priced(), hasUn = all.length > pr.length;
-  const narrow = W < 520, lane = hasUn ? (narrow ? 64 : 84) : 0, L = narrow ? 44 : 52, R = lane + 14, T = 16, B = 40;
-  const ys = all.flatMap(c => [c.display.whisker.low, c.display.whisker.high]);
-  const yStep = niceStep(Math.max(...ys) - Math.min(...ys), narrow ? 4 : 6);
-  const ylo = Math.floor(Math.min(...ys) / yStep) * yStep, yhi = Math.ceil(Math.max(...ys) / yStep) * yStep;
-  const xmaxRaw = Math.max(...pr.map(c => c.display.plot.x)) * 1.08, xStep = niceStep(xmaxRaw, narrow ? 3 : 6), xmax = Math.ceil(xmaxRaw / xStep) * xStep;
-  const X = v => L + v / xmax * (W - L - R), Y = v => T + (1 - (v - ylo) / (yhi - ylo)) * (H - T - B);
-  let g = '<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--mag)"/></marker></defs>';
-  for (let i = 0, v = ylo; v <= yhi + 1e-9; v = ylo + ++i * yStep)
-    g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${+v.toFixed(1)}%</text>`;
-  for (let i = 0, v = 0; v <= xmax + 1e-9; v = ++i * xStep)
-    g += `<text x="${X(v)}" y="${H - 18}" text-anchor="middle">$${+v.toFixed(3)}</text>`;
-  g += `<text x="${(L + W - R) / 2}" y="${H - 2}" text-anchor="middle">cost per task</text>`;
-  if (hasUn) g += `<line x1="${W - lane}" x2="${W - lane}" y1="${T}" y2="${H - B}" stroke="var(--rule)" stroke-dasharray="3 4"/><text x="${W - lane / 2}" y="${H - 18}" text-anchor="middle">unpriced</text>`;
-  const front = pr.filter(c => !dominatedOnPlot(c, pr)).sort((a, b) => a.display.plot.x - b.display.plot.x);
-  g += `<polyline points="${front.map(c => X(c.display.plot.x) + "," + Y(c.display.plot.y)).join(" ")}" fill="none" stroke="var(--ink)" stroke-opacity=".22" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`;
-  const pos = c => c.display.plot ? [X(c.display.plot.x), Y(c.display.plot.y)] : [W - lane / 2, Y(c.pass_rate.float * 100)];
-  if (st.base !== st.cand && pairOf(st.cand, st.base)) {
-    const [x1, y1] = pos(cfg(st.base)), [x2, y2] = pos(cfg(st.cand)), dx = x2 - x1, dy = y2 - y1, k = 11 / (Math.hypot(dx, dy) || 1);
-    g += `<line x1="${x1 + dx * k}" y1="${y1 + dy * k}" x2="${x2 - dx * k}" y2="${y2 - dy * k}" stroke="var(--mag)" stroke-width="2.5" marker-end="url(#ah)"/>`;
-  }
-  const boxes = [];
-  for (const c of all.slice().sort((a, b) => b.pass_rate.float - a.pass_rate.float)) {
-    const un = !c.display.plot, [cx, cy] = pos(c), sel = c.label === st.base || c.label === st.cand;
-    const col = c.label === st.cand ? "var(--mag)" : sel ? "var(--ink)" : un ? "var(--mute)" : front.includes(c) ? "var(--ink)" : "var(--grey)";
-    g += `<g class="pt" data-l="${esc(c.label)}"><title>${esc(short(c.label))}: ${esc(c.display.pass_rate)} (${esc(c.display.ci)}), ${esc(c.display.cost_per_task || "unpriced")}</title><line x1="${cx}" x2="${cx}" y1="${Y(c.display.whisker.high)}" y2="${Y(c.display.whisker.low)}" stroke="${col}" stroke-width="${sel ? 2 : 1}"/><circle cx="${cx}" cy="${cy}" r="${sel ? 7 : 5}" fill="${un ? "var(--bg)" : col}" stroke="${col}" stroke-width="2"/></g>`;
-    if (narrow && !sel && !front.includes(c)) continue; // hover titles still name every point
-    const name = short(c.label), w = name.length * 6.6, left = (un || cx + 10 + w > W - R) && cx - 10 - w >= 0;
-    let ty = cy + 4, x0 = left ? cx - 10 - w : cx + 10;
-    for (let tries = 0; tries < 6 && boxes.some(b => x0 < b[0] + b[2] && b[0] < x0 + w && Math.abs(ty - b[1]) < 14); tries++) ty += 14;
-    boxes.push([x0, ty, w]);
-    g += `<text x="${left ? cx - 10 : cx + 10}" y="${ty}" text-anchor="${left ? "end" : "start"}" style="fill:${sel ? "var(--ink)" : "var(--mute)"}">${esc(name)}</text>`;
-  }
-  if (front.length > 1) g += `<text x="${L + 6}" y="${T + 12}">— Pareto front</text>`;
-  s.innerHTML = g;
-}
-
 function takeaways() {
-  const base = st.base, items = [];
-  const h = S.headline && S.headline.scenario === st.scn ? S.headline : null;
-  const top = h ? h.candidate : priced().filter(c => c.label !== base).sort((a, b) => b.pass_rate.float - a.pass_rate.float)[0]?.label;
-  const tp = top && pairOf(top, base);
-  if (tp) items.push({m: true, b: `${short(top)}: ${tp.display.cost_per_extra_success ? tp.display.cost_per_extra_success + " per extra success" : kindOf(tp.display.verdict).toLowerCase()}`,
-    s: `Best pass rate here. Against ${short(base)}: ${tp.display.delta_pass} (95% CI ${tp.display.ci}) for ${tp.display.delta_cost} per task${tp.display.break_even ? `; worth it if each extra success saves more than ${tp.display.break_even} of staff time` : ""}.`, p: [base, top]});
-  const dom = S.pairs.filter(p => p.baseline === base && p.verdict === "dominated" && cfg(p.candidate).scenario_id === st.scn);
-  if (dom.length) items.push({b: dom.length > 1 ? `${dom.length} configurations are dominated` : `${short(dom[0].candidate)} is dominated`, s: `${dom.length > 1 ? dom.map(p => short(p.candidate)).join(", ") + ": each is" : "It is"} no cheaper than ${short(base)} and not reliably better.`, p: [base, dom[0].candidate]});
-  for (const c of inScn().filter(c => !c.display.plot))
-    items.push({b: `${short(c.label)}: ${c.display.pass_rate}, unpriced`, s: REASONS[c.unpriced_reason] || c.display.price});
-  const models = new Set(inScn().map(c => c.config.model));
-  const ov = S.overrides_applied.filter(o => models.has(o.match.model));
-  if (ov.length) items.push({b: `${ov.length} price${ov.length > 1 ? "s" : ""} from the overrides file`, s: [...new Set(ov.map(o => o.source))].join("; ") + "."});
-  $("take").innerHTML = items.map(i => `<div class="item${i.m ? " m" : ""}"><b>${esc(i.b)}</b><span>${esc(i.s)}</span>${i.p ? `<button type="button" data-b="${esc(i.p[0])}" data-c="${esc(i.p[1])}">Show ${esc(short(i.p[1]))} vs ${esc(short(i.p[0]))}</button>` : ""}</div>`).join("");
+  const pr = priced(), front = pr.filter(c => !dominatedOnPlot(c, pr)).sort((a, b) => a.display.plot.x - b.display.plot.x);
+  const dom = pr.length - front.length, un = inScn().filter(c => !c.display.plot);
+  const li = [`<li><b>Front:</b> ${front.map(c => esc(nm(c.label))).join(" → ")}</li>`];
+  if (dom) li.push(`<li><b>${dom} dominated:</b> another configuration is cheaper and at least as good.</li>`);
+  if (un.length) li.push(`<li><b>Unpriced:</b> ${un.map(c => esc(nm(c.label))).join(", ")} (no first-party price)</li>`);
+  $("take").innerHTML = li.join("");
+}
+
+function caveats() {
   const own = new Set(inScn().flatMap(c => c.caveats)), anyOwn = new Set(S.configs.flatMap(c => c.caveats));
   const cav = S.caveats.filter(c => own.has(c) || !anyOwn.has(c));
   $("cav").querySelector("ul").innerHTML = cav.map(c => `<li>${esc(c)}</li>`).join("");
   $("cav").querySelector("summary").textContent = `Caveats (${cav.length})`;
 }
 
+function niceStep(span, n) {
+  const raw = span / n, mag = 10 ** Math.floor(Math.log10(raw));
+  return [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw);
+}
+const ctx = document.createElement("canvas").getContext("2d");
+const textW = (t, bold) => { ctx.font = `${bold ? 650 : 400} 12.5px system-ui,sans-serif`; return ctx.measureText(t).width; };
+const money = v => `$${+v.toFixed(v >= 1 ? 2 : 3)}`;
+
+function draw() {
+  const s = $("chart"), W = s.clientWidth, H = s.clientHeight;
+  if (!W || !S) return;
+  const all = inScn(), pr = priced(), hasUn = all.length > pr.length;
+  const narrow = W < 560, lane = hasUn ? 70 : 0, L = narrow ? 40 : 48, R = lane + 10, T = 10, B = 40;
+  const ys = all.flatMap(c => [c.display.whisker.low, c.display.whisker.high]);
+  const yStep = niceStep(Math.max(...ys) - Math.min(...ys), narrow ? 4 : 6);
+  const ylo = Math.floor(Math.min(...ys) / yStep) * yStep, yhi = Math.ceil(Math.max(...ys) / yStep) * yStep;
+  const xs = pr.map(c => c.display.plot.x), xmin0 = Math.min(...xs), xmax0 = Math.max(...xs);
+  const log = xmax0 / xmin0 > 4;
+  let X, xticks;
+  if (log) {
+    const lo = Math.log10(xmin0) - .08, hi = Math.log10(xmax0) + .06;
+    X = v => L + (Math.log10(v) - lo) / (hi - lo) * (W - L - R);
+    xticks = [];
+    for (let e = Math.floor(lo); e <= Math.ceil(hi); e++) for (const m of [1, 2, 5]) { const v = m * 10 ** e; if (Math.log10(v) >= lo && Math.log10(v) <= hi && (!xticks.length || X(v) - X(xticks.at(-1)) > 40)) xticks.push(v); }
+  } else {
+    const xStep = niceStep(xmax0 * 1.08, narrow ? 3 : 5), xmax = Math.ceil(xmax0 * 1.08 / xStep) * xStep;
+    X = v => L + v / xmax * (W - L - R);
+    xticks = []; for (let i = 0; i * xStep <= xmax + 1e-9; i++) xticks.push(i * xStep);
+  }
+  const Y = v => T + (1 - (v - ylo) / (yhi - ylo)) * (H - T - B);
+  const x0 = L, x1 = W - R, yb = H - B;
+
+  // Grid and axes.
+  let g = `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--ink)"/></marker><clipPath id="plot"><rect x="${x0}" y="${T}" width="${x1 - x0}" height="${yb - T}"/></clipPath></defs>`;
+  for (let i = 0, v = ylo; v <= yhi + 1e-9; v = ylo + ++i * yStep)
+    g += `<line x1="${x0}" x2="${x1}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${x0 - 8}" y="${Y(v) + 4}" text-anchor="end">${+v.toFixed(1)}%</text>`;
+  for (const v of xticks) g += `<text x="${X(v)}" y="${yb + 18}" text-anchor="middle">${money(v)}</text>`;
+  g += `<text x="${x1}" y="${H - 2}" text-anchor="end">cost per task${log ? " (log scale)" : ""} →</text>`;
+  if (hasUn) g += `<line x1="${W - lane}" x2="${W - lane}" y1="${T}" y2="${yb}" stroke="var(--rule)" stroke-dasharray="3 4"/><text x="${W - lane / 2}" y="${yb + 18}" text-anchor="middle">unpriced</text>`;
+
+  // Pareto front as a step: with a budget between two front points, the cheaper one is the best you can get.
+  const front = pr.filter(c => !dominatedOnPlot(c, pr)).sort((a, b) => a.display.plot.x - b.display.plot.x);
+  const fp = front.map(c => [X(c.display.plot.x), Y(c.display.plot.y)]);
+  if (fp.length) {
+    let d = `M${fp[0][0]},${fp[0][1]}`;
+    for (let i = 1; i < fp.length; i++) d += `H${fp[i][0]}V${fp[i][1]}`;
+    d += `H${x1}`;
+    g += `<path d="${d}V${yb}H${fp[0][0]}Z" fill="var(--wash)" clip-path="url(#plot)"/>`;
+    g += `<path d="${d}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round"/>`;
+    if (!narrow && pr.length > front.length) g += `<text x="${x1 - 8}" y="${yb - 10}" text-anchor="end" style="fill:var(--faint)">dominated: dearer and no better</text>`;
+  }
+
+  const pos = c => c.display.plot ? [X(c.display.plot.x), Y(c.display.plot.y)] : [W - lane / 2, Y(c.pass_rate.float * 100)];
+  const pair = st.base !== st.cand && pairOf(st.cand, st.base);
+  if (pair) {
+    const [ax, ay] = pos(cfg(st.base)), [bx, by] = pos(cfg(st.cand)), dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy) || 1, k = 10 / len;
+    if (len > 24) g += `<line x1="${ax + dx * k}" y1="${ay + dy * k}" x2="${bx - dx * k}" y2="${by - dy * k}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ah)"/>`;
+  }
+
+  // Points: whiskers faint; front solid accent; dominated hollow; selected pair ringed.
+  const pts = [];
+  for (const c of all) {
+    const un = !c.display.plot, [cx, cy] = pos(c), onF = front.includes(c), isC = c.label === st.cand, isB = c.label === st.base;
+    const fill = onF ? "var(--acc)" : "var(--bg)", stroke = onF ? "var(--acc)" : "var(--faint)";
+    let el = `<line x1="${cx}" x2="${cx}" y1="${Y(c.display.whisker.high)}" y2="${Y(c.display.whisker.low)}" stroke="${onF ? "var(--acc)" : "var(--faint)"}" stroke-opacity="${onF ? .35 : .6}"/>`;
+    if (isC || isB) el += `<circle cx="${cx}" cy="${cy}" r="10" fill="none" stroke="var(--ink)" stroke-width="1.5"${isB ? ' stroke-dasharray="2.5 2"' : ""}/>`;
+    el += `<circle class="dot" cx="${cx}" cy="${cy}" r="${onF ? 5 : 4.5}" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
+    const desc = `${nm(c.label)}: ${c.display.pass_rate} (95% ${c.display.ci}), ${c.display.cost_per_task || "unpriced"}${onF ? ", on the Pareto front" : un ? "" : ", dominated"}${isB ? ", baseline" : isC ? ", candidate" : ""}`;
+    pts.push({c, cx, cy, el, desc, onF, un, sel: isC || isB, pri: isC || isB ? 0 : onF ? 1 : 2});
+  }
+
+  // Labels: place the selected pair, then the front, then the rest; skip what does not fit (hover or focus shows it).
+  const boxes = pts.map(p => [p.cx - 7, p.cy - 7, p.cx + 7, p.cy + 7]);
+  if (pair) { // keep labels off the baseline-to-candidate arrow
+    const [ax, ay] = pos(cfg(st.base)), [bx, by] = pos(cfg(st.cand)), n = Math.ceil(Math.hypot(bx - ax, by - ay) / 8);
+    for (let i = 1; i < n; i++) { const x = ax + (bx - ax) * i / n, y = ay + (by - ay) * i / n; boxes.push([x - 2, y - 2, x + 2, y + 2]); }
+  }
+  const hit = b => b[0] < x0 - 4 || b[2] > W - 2 || b[1] < 0 || b[3] > yb - 2 || boxes.some(o => b[0] < o[2] && o[0] < b[2] && b[1] < o[3] && o[1] < b[3]);
+  const labels = new Map();
+  for (const p of pts.slice().sort((a, b) => a.pri - b.pri || a.cx - b.cx)) {
+    const t = nm(p.c.label), w = textW(t, p.sel), h = 14;
+    // Front points: the step runs right of and below each point, so try above and left first.
+    const spots = p.onF ? [[-6, -16, "end"], [6, -16, "start"], [-12, 0, "end"], [-8, 14, "end"], [6, 16, "start"]]
+      : [[12, 0, "start"], [-12, 0, "end"], [8, -14, "start"], [8, 14, "start"], [-8, -14, "end"], [-8, 14, "end"]];
+    if (p.pri < 2) spots.push([20, -26, "start"], [20, 26, "start"], [-20, -26, "end"], [-20, 26, "end"], [34, 0, "start"], [-34, 0, "end"], [10, 40, "start"], [10, -40, "start"], [-10, 40, "end"], [-10, -40, "end"]);
+    if (p.pri < 2) for (const dy of [52, -52, 64, -64, 76, -76, 88, -88]) spots.push([4, dy, "start"], [-4, dy, "end"]);
+    let placed = null;
+    for (const [dx, dy, a] of spots) {
+      const tx = p.cx + dx, ty = p.cy + dy, bx = a === "start" ? tx : tx - w, b = [bx - 2, ty - h / 2 - 1, bx + w + 2, ty + h / 2 + 1];
+      if (!hit(b)) { placed = {tx, ty, a, lead: Math.abs(dx) > 12 || Math.abs(dy) > 14}; boxes.push(b); break; }
+    }
+    labels.set(p, placed);
+  }
+  for (const p of pts.sort((a, b) => b.pri - a.pri)) {
+    const L1 = labels.get(p), t = esc(nm(p.c.label)), cls = `lab${p.onF || p.sel ? "" : " dim"}${p.sel ? " sel" : ""}`;
+    let lab;
+    if (L1) {
+      lab = (L1.lead ? `<line x1="${p.cx + Math.sign(L1.tx - p.cx) * 6}" y1="${p.cy + Math.sign(L1.ty - p.cy) * 6}" x2="${L1.tx - Math.sign(L1.tx - p.cx) * 2}" y2="${L1.ty}" stroke="var(--faint)" stroke-width="1"/>` : "")
+        + `<text class="${cls}" x="${L1.tx}" y="${L1.ty + 4}" text-anchor="${L1.a}">${t}</text>`;
+    } else {
+      const right = p.cx + 12 + textW(nm(p.c.label)) < W;
+      lab = `<text class="${cls} hov" x="${right ? p.cx + 12 : p.cx - 12}" y="${p.cy + 4}" text-anchor="${right ? "start" : "end"}">${t}</text>`;
+    }
+    g += `<g class="pt" tabindex="${p.un ? -1 : 0}" role="button" aria-label="${esc(p.desc)}" data-l="${esc(p.c.label)}"><title>${esc(p.desc)}</title>${p.el}${lab}</g>`;
+  }
+  s.innerHTML = g;
+}
+
 function init(snapshot) {
   S = snapshot;
+  nameAll();
   const scns = [...new Set(S.configs.map(c => c.scenario_id))].filter(s => S.baselines[s]);
   scns.sort((a, b) => (b === "swe_bench_verified") - (a === "swe_bench_verified") || (a < b ? -1 : 1));
   $("scn").innerHTML = scns.map(s => `<button type="button" data-scn="${esc(s)}">${esc(SCENARIOS[s] || s)}</button>`).join("");
   $("scn").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setScenario(b.dataset.scn); });
   $("base").addEventListener("change", () => select($("base").value));
   $("cand").addEventListener("change", () => select(null, $("cand").value));
-  $("take").addEventListener("click", e => { const b = e.target.closest("button"); if (b) select(b.dataset.b, b.dataset.c); });
   $("mx").tBodies[0].addEventListener("click", e => { const r = e.target.closest("tr"); if (r && cfg(r.dataset.l).display.plot) select(null, r.dataset.l); });
-  $("chart").addEventListener("click", e => { const p = e.target.closest(".pt"); if (p && cfg(p.dataset.l).display.plot) select(null, p.dataset.l); });
-  $("rate").textContent = S.hourly_rate.assumption;
+  const pick = e => { const p = e.target.closest(".pt"); if (p && cfg(p.dataset.l).display.plot) { select(null, p.dataset.l); $("chart").querySelector(`.pt[data-l="${CSS.escape(p.dataset.l)}"]`)?.focus(); } };
+  $("chart").addEventListener("click", pick);
+  $("chart").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(e); } });
   $("prov").textContent = ` · input ${S.inputs.input_hash.slice(0, 12)}, seed ${S.seed}, ${S.resamples} resamples`;
   new ResizeObserver(draw).observe($("chart"));
   setScenario(scns[0]);

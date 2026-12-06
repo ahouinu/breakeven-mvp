@@ -4,6 +4,13 @@ Joins task-level eval results with first-party list prices to answer one questio
 
 The spec is [docs/PRD.md](docs/PRD.md).
 
+## Use cases
+
+- **Model upgrade.** Is the frontier model worth it over the cheap one for your coding agent? On the public sample, Claude Opus 4.7 passes 5.8 points more SWE-bench Verified tasks than DeepSeek V4 Pro at $34.53 per extra success: worth it if a failed task costs more than about 21 minutes of engineering time.
+- **Effort level.** Same model, higher reasoning effort: does the extra spend buy a reliable gain or noise? The synthetic private eval compares `synthetic-model-c` at `medium` and `high`.
+- **Your own evals and rates.** Run your internal eval set through the same pipeline with your negotiated or gateway prices in `data/price_overrides.yaml`, and see whether an enterprise discount or an in-region premium flips a verdict.
+- **Reviews and dashboards.** `snapshot.json` holds every config and pair, precomputed and deterministic, for a procurement review, a model-choice decision record or a static page; `--format plain` gives agents and scripts a stable report.
+
 ## What it measures
 
 Every pair of configurations is compared on the intersection of tasks both ran (a paired comparison), using a paired bootstrap 95% confidence interval for the pass-rate difference.

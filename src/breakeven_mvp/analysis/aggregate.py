@@ -23,7 +23,9 @@ from breakeven_mvp.analysis.compare import (
     ConfigOutcomes,
     TaskOutcome,
     Verdict,
+    bootstrap_ci,
     compare_all,
+    pair_seed,
 )
 from breakeven_mvp.analysis.validate import QuarantineEntry, Validated
 from breakeven_mvp.contract import EvalRecord, RunConfig
@@ -67,6 +69,9 @@ class ConfigSummary(_Frozen):
     """Scored trials that passed."""
     pass_rate: Fraction
     """Mean over tasks of the per-task mean over trials."""
+    ci_low: float
+    ci_high: float
+    """Bootstrap 95% CI on `pass_rate`, resampling tasks (unpaired; for plotting whiskers)."""
     basis: Basis | None
     """Where the price came from; None when unpriced."""
     unpriced_reason: UnpricedReason | None
@@ -139,15 +144,20 @@ def _summarise(
     scored: list[EvalRecord],
     unscored: list[EvalRecord],
     price: ResolvedPrice | Unpriced,
+    *,
+    seed: int,
+    resamples: int,
 ) -> tuple[ConfigSummary, ConfigOutcomes]:
     by_task: dict[str, list[EvalRecord]] = defaultdict(list)
     for record in scored:
         by_task[_task_key(record)].append(record)
     tasks = sorted(by_task)
-    pass_rate = sum(
-        (Fraction(sum(bool(r.passed) for r in by_task[t]), len(by_task[t])) for t in tasks),
-        Fraction(0),
-    ) / len(tasks)
+    per_task = [Fraction(sum(bool(r.passed) for r in by_task[t]), len(by_task[t])) for t in tasks]
+    pass_rate = sum(per_task, Fraction(0)) / len(tasks)
+    # Empty baseline label: a config's own seed never collides with a pair's.
+    ci_low, ci_high = bootstrap_ci(
+        [float(x) for x in per_task], seed=pair_seed(seed, label(config), ""), resamples=resamples
+    )
 
     outcomes: dict[str, TaskOutcome] = {}
     cost_per_task = cost_per_success = unscored_spend = None
@@ -171,6 +181,8 @@ def _summarise(
         trials=len(scored),
         passes=sum(bool(r.passed) for r in scored),
         pass_rate=pass_rate,
+        ci_low=ci_low,
+        ci_high=ci_high,
         basis=price.basis if isinstance(price, ResolvedPrice) else None,
         unpriced_reason=price.reason if isinstance(price, Unpriced) else None,
         cost_per_task=cost_per_task,
@@ -223,7 +235,9 @@ def aggregate(
     # A config with only unscored trials has no metrics; its spend still shows in quarantine.
     for config in sorted(scored, key=label):
         price = resolve(config, catalogue, overrides)
-        summary, config_outcomes = _summarise(config, scored[config], unscored[config], price)
+        summary, config_outcomes = _summarise(
+            config, scored[config], unscored[config], price, seed=seed, resamples=resamples
+        )
         summaries.append(summary)
         if summary.priced:
             outcomes[summary.label] = config_outcomes

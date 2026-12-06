@@ -35,7 +35,8 @@ MODEL_MAP: Mapping[str, CatalogueRef | None] = MappingProxyType(
         "gpt-5.4-2026-03-05": _ref("openai", "gpt-5.4"),
         "gpt-5-2025-08-07": _ref("openai", "gpt-5"),
         "deepseek-v4-pro": _ref("deepseek", "deepseek-v4-pro"),
-        # Sold by resellers only.
+        # No first-party (Alibaba) entry in the catalogue, only resellers. Priced by an
+        # explicit reseller `price` override in data/price_overrides.yaml instead.
         "qwen3.7-max": None,
     }
 )

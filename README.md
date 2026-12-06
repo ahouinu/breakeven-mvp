@@ -21,9 +21,9 @@ For each candidate compared against a baseline, the pipeline reports:
 ## Data and pricing
 
 - **Public sample**: 8 configurations from Epoch AI's SWE-bench Verified runs, reduced at fetch time to numeric telemetry only (task IDs, scores, token counts, and config labels) — never raw logs, prompts, or transcripts. Epoch AI data is CC BY 4.0 and SWE-bench task IDs are MIT; see [data/ATTRIBUTION.md](data/ATTRIBUTION.md).
-- **List prices**: first-party list prices from [pydantic/genai-prices](https://github.com/pydantic/genai-prices) (MIT), pinned at commit `196a8bf8`. Resellers are never used automatically.
+- **List prices**: first-party list prices from [pydantic/genai-prices](https://github.com/pydantic/genai-prices) (MIT), pinned at commit `196a8bf8`. For Qwen 3.7 Max we use OpenRouter's reseller list price, set as an override.
 - **Synthetic private eval**: `examples/private_eval.jsonl` is made-up data for three pseudo models (`synthetic-model-a`, `-b`, `-c`) behind a fictional `synthetic-gateway`, each with a made-up price, showing how an enterprise brings its own evals and rates. See [examples/README.md](examples/README.md).
-- **Price overrides**: `data/price_overrides.yaml` holds negotiated prices (here, the synthetic ones), deliberate unpriced decisions, an optional enterprise discount on catalogue prices, and an optional in-region premium.
+- **Price overrides**: `data/price_overrides.yaml` holds negotiated or reseller prices (here, the synthetic ones and Qwen 3.7 Max), deliberate unpriced decisions, an optional enterprise discount on catalogue prices, and an optional in-region premium.
 
 ## Run
 
@@ -73,7 +73,7 @@ The page is not published yet. Build and preview it locally with `mise run site`
 
 - SWE-bench Verified tasks are not your production tasks; public data proves the method, while private evals make it relevant.
 - Scores come from Epoch AI's Inspect harness rather than vendor-reported numbers; reasoning effort is part of the config, and task and harness versions drift across runs.
-- Prices are one pinned snapshot of first-party list prices at the base tier and off-peak rate, and runs routed through Epoch's proxy are priced at those first-party rates.
+- Prices are one pinned snapshot of first-party list prices at the base tier and off-peak rate, and runs routed through Epoch's proxy are priced at those first-party rates. For Qwen 3.7 Max we use OpenRouter's reseller list price.
 - The newest anonymously readable Epoch runs are from mid-2026; newer frontier runs are not publicly accessible.
 - Epoch's CC BY grant does not name the log files; the fixture relies on Epoch publishing the log URLs in its CC BY data and keeps numeric telemetry only. If Epoch objects, `data/` is removed and the public view falls back to Epoch's published pass rates.
 - Verdicts cover marginal variable cost only; fixed infrastructure, hosting, maintenance, and silent failures are not modelled.

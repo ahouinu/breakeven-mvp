@@ -123,3 +123,20 @@ def test_rate_is_a_fraction(rate: str) -> None:
 def test_base_decisions_need_a_match() -> None:
     with pytest.raises(ValidationError):
         Overrides.model_validate({"overrides": [entry(match=None)]})
+
+
+def test_committed_qwen_override_is_the_openrouter_reseller_price() -> None:
+    committed = load_overrides(Path(__file__).parents[2] / "data/price_overrides.yaml")
+    qwen = RunConfig(provider="epoch", model="qwen3.7-max", effort="default", harness="h")
+    (entry,) = [e for e in committed.overrides if e.match is not None and e.match.matches(qwen)]
+    assert isinstance(entry, PriceOverride)
+    # OpenRouter's set dated 2026-10-19, the one in force at the 2026-12-04 catalogue pin.
+    assert entry.prices.model_dump() == {
+        "input": Decimal("1.475"),
+        "cache_read": Decimal("0.295"),
+        "cache_write": Decimal("1.84375"),
+        "output": Decimal("4.425"),
+    }
+    assert entry.effective_date == date(2026, 10, 19)
+    assert entry.source.startswith("reseller list price: OpenRouter")
+    assert entry.caveat is not None and "reseller" in entry.caveat

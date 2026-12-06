@@ -4,6 +4,16 @@ Decisions, dead ends and caught AI mistakes, newest first. Work tracking lives e
 
 ## 2026-12-06
 
+### Decision: price Qwen 3.7 Max at a reseller list price, by explicit override
+
+Qwen 3.7 Max was the one unpriced Epoch config. At genai-prices `196a8bf8` there is no first-party (Alibaba) entry for it, only resellers: Novita, QuickSilver Pro, OpenRouter and Together.
+
+- **Chosen:** a `price` override in `data/price_overrides.yaml` at OpenRouter's `qwen/qwen3.7-max` list price. The mapping table keeps `None` for the model, so the first-party policy still holds and the reseller price is visible as an override, not hidden in the catalogue.
+- **Which dated price:** OpenRouter lists an undated set and one from 2026-10-19. The catalogue rule picks the latest set starting on or before the pin (2026-12-04), so the override takes the 2026-10-19 set: input 1.475, cache read 0.295, cache write 1.84375, output 4.425 $/MTok. OpenRouter is the most widely used of the rows that price all four token kinds Qwen reports. QuickSilver Pro still lists OpenRouter's earlier, lower set, Novita lists no cache-write price, and Together charges twice as much.
+- **Rejected:** $0 local inference, since Max-tier Qwen is served by API, not open weights; and dropping the config, which would lose a near-DeepSeek pass rate from the comparison.
+- **Made visible:** `price` overrides take an optional `caveat`, which the report and snapshot print with the other caveats. Qwen's says it is a reseller price. The fixed caveats now say first-party applies to catalogue prices.
+- **Effect:** Qwen costs $0.5156 per task at 77.3% pass. Against the DeepSeek V4 Pro baseline it is dominated: -0.2pp, CI [-2.9pp, +2.5pp], for +$0.31 per task.
+
 ### Decision: a clearly synthetic private eval
 
 The private eval used a real model name behind a fictional gateway, with one config at two efforts. A real name next to made-up scores and a made-up price could be read as a claim about that model.

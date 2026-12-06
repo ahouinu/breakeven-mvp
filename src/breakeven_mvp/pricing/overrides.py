@@ -79,6 +79,9 @@ class PriceOverride(_BaseDecision):
 
     kind: Literal["price"]
     prices: TokenPrices
+    caveat: str | None = Field(
+        default=None, min_length=1, description="Shown with the report's caveats when applied."
+    )
 
 
 class UnpricedOverride(_BaseDecision):

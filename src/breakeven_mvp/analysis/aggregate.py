@@ -39,9 +39,10 @@ from breakeven_mvp.pricing.price import (
 )
 
 FIXED_CAVEATS = (
-    "Prices are first-party list prices at the pinned catalogue date, standard tier, "
-    "off-peak rate (PRD §6).",
-    "Runs routed through epoch/ are priced at first-party list prices; that is an assumption.",
+    "Catalogue prices are first-party list prices at the pinned catalogue date, standard tier, "
+    "off-peak rate (PRD §6). Override prices are listed under Overrides applied.",
+    "Runs routed through epoch/ are priced at the model's list price (first-party, or the "
+    "override stated); that is an assumption.",
 )
 
 

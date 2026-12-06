@@ -72,7 +72,7 @@ Citation: Epoch AI, 'Capabilities & benchmarking'. Published online at epoch.ai.
 | Claude Opus 4.7 (max) | `nCmGWWMBip2s9AVEZNYXDX` | 404 | 484 | `anthropic/` | yes |
 | Gemini 3.5 Flash (high) | `dwRzFGTghYEy4HNZajJXoc` | 384 | 484 | `epoch/` | yes |
 | DeepSeek V4 Pro (max) | `WUk3f44JhxtAJaSxi6gFZR` | 375 | 483 | `epoch/` | yes |
-| Qwen 3.7 Max | `83hhDhcT9UUrZ2NiUbWSUU` | 374 | 484 | `epoch/` | no: the overrides case |
+| Qwen 3.7 Max | `83hhDhcT9UUrZ2NiUbWSUU` | 374 | 484 | `epoch/` | by override: the reseller case |
 | GPT-5.4 (high) | `i9HTMbAxcwsrTf2w2FuJ6N` | 372 | 484 | `openai/` | yes |
 | Claude Sonnet 4.6 | `KEdgiMmtJKHxgGiS82agYj` | 364 | 484 | `anthropic/` | yes |
 | GPT-5 (high) | `C85Bnci9xVzq5jmt8zNnbw` | 356 | 484 | `openai/` | yes |
@@ -166,12 +166,12 @@ All four identities hold on every sample of the fixture. A route not in the tabl
 | Gemini 3.5 Flash | `google` | `gemini-3.5-flash` | `google` is Gemini's first-party home |
 | GPT-5.4, GPT-5 | `openai` | `gpt-5.4`, `gpt-5` | |
 | DeepSeek V4 Pro | `deepseek` | `deepseek-v4-pro` | base rate |
-| Qwen 3.7 Max | none | none | resellers only, so unpriced unless overridden |
+| Qwen 3.7 Max | none | none | resellers only; priced by an explicit override at OpenRouter's list price (genai-prices `196a8bf8`) |
 
-- Policy: first-party list prices only. Anything else goes through overrides. Never resolve through a reseller.
+- Policy: first-party list prices only. Anything else goes through overrides. Never resolve through a reseller automatically; a reseller price enters only as an explicit, caveated override.
 - `RunConfig.provider` is the provider as the eval data names it (`epoch`, `openai`). It selects token semantics (§5); the price comes from the mapping table above, never from it.
 - `data/price_overrides.yaml` holds everything that changes a list price. Every entry carries `source` and `effective_date`; the report lists every entry applied.
-  - Base decisions per config: a `price` (negotiated rate, or a model with no first-party list) that prices every canonical token kind the config reports (Qwen reports cache writes), or a deliberate `unpriced`.
+  - Base decisions per config: a `price` (negotiated rate, or a model with no first-party list; an optional `caveat` is printed with the report's caveats) that prices every canonical token kind the config reports (Qwen reports cache writes), or a deliberate `unpriced`.
   - Configurable adjustments, per config or, with no `match`, for every config: an enterprise `discount` (rate 0.15 pays 85%) on catalogue prices only, since a `price` override is already the rate paid; and an in-region `premium` (rate 0.10 pays 110%) on every resolved price.
 - Anthropic cache writes cost 1.25× input; the catalogue already lists them.
 - Tiered prices: GPT-5.4 charges more above 272k tokens per request, but Epoch usage is per task. Use the base tier and flag it in the report and limitations.

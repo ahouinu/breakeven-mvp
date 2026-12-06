@@ -147,6 +147,13 @@ def test_price_override_prices_an_unpriced_model(catalogue: Catalogue) -> None:
     assert result.caveats == ()
 
 
+def test_price_override_caveat_reaches_the_resolved_price(catalogue: Catalogue) -> None:
+    entry = {"kind": "price", "match": match("qwen3.7-max"), "prices": QWEN_PRICE}
+    ov = overrides(entry | {"caveat": "reseller list price"})
+    result = resolved(resolve(config("qwen3.7-max"), catalogue, ov))
+    assert result.caveats == ("reseller list price",)
+
+
 def test_price_override_replaces_a_catalogue_price(catalogue: Catalogue) -> None:
     ov = overrides({"kind": "price", "match": match("claude-sonnet-4-6"), "prices": QWEN_PRICE})
     result = resolved(resolve(config("claude-sonnet-4-6"), catalogue, ov))

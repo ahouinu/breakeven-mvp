@@ -1,0 +1,11 @@
+# uv settings for this project. Empty by default: uv uses the public PyPI index.
+#
+# On a corporate network that blocks PyPI, point uv at your internal package proxy
+# (for example Artifactory, Nexus or a devpi mirror) by uncommenting and editing:
+#
+# [[index]]
+# name = "internal"
+# url = "https://packages.example.internal/api/pypi/pypi/simple"
+# default = true
+#
+# See https://docs.astral.sh/uv/configuration/indexes/

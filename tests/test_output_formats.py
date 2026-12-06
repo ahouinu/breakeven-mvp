@@ -1,15 +1,22 @@
-"""`run --format` and the rich renderer, over the committed inputs."""
+"""`run --format`, the rich renderer, and the `browse` TUI, over the committed inputs."""
 
+import asyncio
 from pathlib import Path
 
 import pytest
+from textual.widgets import DataTable
 from typer.testing import CliRunner
 
+from cost_pipeline.analysis.aggregate import PipelineResult
 from cost_pipeline.cli import (
+    DEFAULT_OVERRIDES,
+    DEFAULT_PRIVATE,
     Format,
     app,
+    compute,
     resolve_format,
 )
+from cost_pipeline.tui import BrowseApp
 
 runner = CliRunner()
 FAST = ["--resamples", "200"]
@@ -58,3 +65,35 @@ def test_rich_renders_tables_with_labels_intact(tmp_path: Path) -> None:
     assert "epoch/qwen3.7-max@default [swe_bench_verified]" in out  # not eaten as markup
     assert "trade_off" in out
     assert "Caveats" in out
+
+
+@pytest.fixture(scope="module")
+def result() -> PipelineResult:
+    return compute(DEFAULT_PRIVATE, DEFAULT_OVERRIDES, seed=1, baseline=None, resamples=50)
+
+
+def test_browse_shows_every_config_and_switches_baseline(result: PipelineResult) -> None:
+    async def scenario() -> None:
+        tui = BrowseApp(result)
+        async with tui.run_test(size=(220, 50)) as pilot:
+            configs = tui.query_one("#configs", DataTable)
+            pairs = tui.query_one("#pairs", DataTable)
+            assert configs.row_count == len(result.configs)
+            first = tui.baseline
+            assert pairs.row_count == sum(p.baseline == first for p in result.pairs)
+
+            target = next(c.label for c in result.configs if c.priced and c.label != first)
+            configs.move_cursor(row=configs.get_row_index(target))
+            await pilot.press("enter")
+            await pilot.pause()
+
+            assert tui.baseline == target
+            expected = sorted(p.candidate for p in result.pairs if p.baseline == target)
+            shown = sorted(str(key.value) for key in pairs.rows)
+            assert shown == expected
+            assert first in shown
+
+            await pilot.press("q")
+        assert tui.return_code == 0
+
+    asyncio.run(scenario())

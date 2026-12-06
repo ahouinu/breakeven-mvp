@@ -127,6 +127,20 @@ def run(
 
 
 @app.command()
+def browse(
+    private: InputOpt = DEFAULT_PRIVATE,
+    overrides: OverridesOpt = DEFAULT_OVERRIDES,
+    seed: SeedOpt = DEFAULT_SEED,
+    baseline: BaselineOpt = None,
+    resamples: ResamplesOpt = DEFAULT_RESAMPLES,
+) -> None:
+    """Browse the results in a terminal UI: pick a config to make it the baseline."""
+    from cost_pipeline.tui import BrowseApp
+
+    BrowseApp(compute(private, overrides, seed, baseline, resamples)).run()
+
+
+@app.command()
 def version() -> None:
     """Print the package version."""
     from importlib.metadata import version as pkg_version

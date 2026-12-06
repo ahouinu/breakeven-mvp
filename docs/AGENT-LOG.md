@@ -4,6 +4,25 @@ Decisions, dead ends and caught AI mistakes, newest first. Work tracking lives e
 
 ## 2026-12-06
 
+### Decision: Epoch fetch, fixture and normaliser
+
+- **One allowlist, enforced twice.** `EpochRow` (pydantic, `extra="forbid"`) is the fixture row. The fetch validates each row against it before writing, and the adapter validates each line against it on read, so a field outside it can neither be written nor read. Usage keeps Inspect's own key names. A count the log does not report is left out of the row, not written as 0, so absence stays visible; the normaliser reads it as 0.
+- **Fixture shape.** One JSONL file of self-describing rows, sorted by config and task, canonical JSON encoding: 3,872 rows, 1.2 MB. A format grouped by run would be about 40% smaller but harder to read and to quarantine by line.
+- **Dedup at fetch time.** "Keep the newest run of a config" needs per-sample timestamps, which are not allowlisted, so it runs in the fetch. With harness in the config key it does not fire on the current eight runs.
+- **Routes.** The adapter splits the model string into provider (the route prefix) and model. `normalise(provider, model, ReportedTokens)` applies the route table: under `epoch/`, a `gemini-` model uses Gemini semantics and everything else the Anthropic shape. An unknown provider raises `NormaliseError`, and so does an identity failure. The adapter builds the `Rejected`, because only it knows the row's reference. A model string with no prefix is rejected by the adapter as an unknown route. The interface was fixed by the steering session so the private adapter can share it, and the normaliser was committed on its own first.
+- **One identity check.** Each route translates raw counts into `Tokens`, then the reported total must equal `billed_total`. This equals the PRD's per-route identities wherever cache writes are absent. Where they are present on a route that should not have them (`openai/`), the row is rejected instead of passed.
+- **Identity failures beyond the total.** Cache reads larger than an `openai/` input (negative uncached input) and reasoning above output are token-identity rejections, not malformed rows: the counts parse, but the semantics do not fit.
+- **The error flag stays in the fixture only.** `EvalRecord` has no field for it, so the adapter checks it and drops it. Unscored samples are recognised by their missing score, not by the flag.
+- `source_ref` is `file:line run <id>`, not the run ID alone: two duplicate rows from one run would otherwise share a reference.
+
+### Caught: route semantics that overlap
+
+A first test asserted that no fixture row satisfies another route's identity. It failed: every Sonnet 4.6 row also fits Gemini semantics, because Sonnet reports no reasoning count, and three GPT-5.4 rows with no cache reads fit the Anthropic shape. An identity check only tells routes apart when the count that differs between them is non-zero. The test now asserts the property that matters for cost: wherever another route's identity holds, it yields the same canonical tokens.
+
+### Recorded: four deflate logs, not two
+
+The research found two deflate (method 8) logs among the original seven runs. Both added GPT-5 runs are deflate as well, so the fixture has four zstd logs and four deflate logs. The fetch reads about 1.1 MB per run either way, including from the 7.3 GB GPT-5 (high) log.
+
 ### Decision: contract shapes
 
 - `RunConfig.provider` is the provider as the eval data names it (`epoch`, `openai`). It selects token semantics; the price lookup goes through the model mapping table to genai-prices, never through `provider`.

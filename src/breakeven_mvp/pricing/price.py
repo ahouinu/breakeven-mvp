@@ -108,6 +108,7 @@ def resolve(
     caveats: tuple[str, ...] = ()
     if isinstance(base, PriceOverride):
         prices, basis = base.prices, Basis.OVERRIDE
+        caveats = (base.caveat,) if base.caveat else ()
         applied.append(base)
     else:
         ref = catalogue_ref(config.model)

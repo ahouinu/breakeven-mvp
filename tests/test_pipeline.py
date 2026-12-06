@@ -43,7 +43,7 @@ GATEWAY_MEDIUM = "anthropic/claude-sonnet-4-6@medium [internal-gateway]"
 def _run(out: Path, *args: str) -> str:
     result = runner.invoke(app, ["run", "--out", str(out), *FAST, *args])
     assert result.exit_code == 0, result.output
-    return result.output
+    return result.stdout
 
 
 @pytest.fixture(scope="module")

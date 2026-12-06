@@ -28,8 +28,9 @@ from pydantic import BaseModel
 from breakeven_mvp.analysis.aggregate import ConfigSummary, PairSummary, PipelineResult
 from breakeven_mvp.analysis.compare import RATE_ROLE, Verdict, rate_assumption
 
-SCHEMA_VERSION = 2
-"""2: one assumed hourly rate (`hourly_rate`) replaced the three rate bands."""
+SCHEMA_VERSION = 3
+"""2: one assumed hourly rate (`hourly_rate`) replaced the three rate bands.
+3: each config carries `ci_low`/`ci_high`, a bootstrap 95% CI on its own pass rate."""
 HEADLINE_SCENARIO = "swe_bench_verified"
 """The page's verdict callout: in this scenario, the priced config with the best pass rate
 against the scenario's baseline. The default baseline is the cheapest config, so the callout
@@ -110,7 +111,7 @@ def _signed_usd(value: Decimal | None, places: int = 4) -> str | None:
     return ("-" if value < 0 else "+") + (_usd(abs(value), places) or "")
 
 
-def _pct(value: Fraction) -> str:
+def _pct(value: Fraction | float) -> str:
     return f"{float(value) * 100:.1f}%"
 
 
@@ -129,12 +130,14 @@ def _break_even(hours: Decimal) -> str:
 def _config_display(c: ConfigSummary) -> dict[str, Any]:
     return {
         "pass_rate": _pct(c.pass_rate),
+        "ci": f"{_pct(c.ci_low)}\N{EN DASH}{_pct(c.ci_high)}",
         "cost_per_task": _usd(c.cost_per_task),
         "cost_per_success": _usd(c.cost_per_success),
         "price": str(c.basis) if c.priced else f"unpriced ({c.unpriced_reason})",
         "plot": None
         if c.cost_per_task is None
         else {"x": float(c.cost_per_task), "y": float(c.pass_rate * 100)},
+        "whisker": {"low": c.ci_low * 100, "high": c.ci_high * 100},
     }
 
 
@@ -229,7 +232,8 @@ def build_snapshot(result: PipelineResult, inputs: SnapshotInputs) -> dict[str, 
         "overrides_applied": [_plain(o) for o in result.overrides_applied],
         "caveats": list(result.caveats),
         "notes": [
-            "Per-config confidence intervals are not computed; only pairs carry a CI.",
+            "Per-config CIs are unpaired bootstraps over tasks, for plot whiskers; compare "
+            "configs with the paired CI in `pairs`.",
             "Cost per extra success and break-even time are shown only when the pair's CI "
             "lower bound is above 0.",
         ],

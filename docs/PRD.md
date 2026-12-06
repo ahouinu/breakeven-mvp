@@ -206,7 +206,7 @@ One golden test per row.
 - **CLI report:** per-config table, pair verdicts against a chosen baseline, quarantine counts and reasons, unpriced configs, overrides applied, base-tier and peak-rate caveats.
 - **Rich output and `browse` TUI** (added at the user's request after scope lock): `run --format auto|plain|rich`, where plain is the stable text above, and a Textual view that re-picks the baseline from precomputed results.
 - **`snapshot.json`:** everything precomputed in Python, covering every config and every ordered pair.
-- **GitHub Pages:** a Pareto scatter (cost per task vs pass rate, CI whiskers), a summary table, a verdict callout and the data attribution. Rendering only: no JS maths. Chart.js is vendored, not loaded from a CDN.
+- **GitHub Pages:** a Pareto scatter (cost per task vs pass rate, CI whiskers), a summary table, a verdict callout and the data attribution. Rendering only: no JS maths. The chart is hand-drawn inline SVG; the page loads no third-party script, font or CDN.
 - **README.md:** the public product doc. How to run with mise, a `uv run` fallback for readers without mise, and a link to the Pages snapshot once deployed.
 
 ## 9. Tests

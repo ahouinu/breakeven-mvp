@@ -164,3 +164,30 @@ The hope was to avoid the logs by using `swe_bench_verified.csv`. It has one row
 - One agent log instead of a separate AI log.
 
 Fixed choices recorded in the PRD: Python 3.14, genai-prices pinned at `196a8bf8`, Epoch `epoch` maps to `trial = epoch - 1`, MIT for code with `data/` under its own notice.
+
+### Decision: page redesign, SVG chart instead of Chart.js
+
+The page now follows a research mock-up: a dark hero band with the selected pair's verdict and three figures, baseline and candidate pickers, a hand-drawn SVG Pareto scatter, generated takeaways, and a configurations table. It stays display-only:
+
+- The pickers look up the matching entry in `pairs` and show its `display` strings. Every ordered pair in both scenarios resolves (54 of 54, checked in the browser).
+- The mock-up drew whiskers from a Wilson interval computed in JS. Instead each config now carries `ci_low`/`ci_high`, a seeded bootstrap over its tasks computed in Python (snapshot schema 3). These are unpaired and serve the plot only; comparisons still use the paired CI.
+- Pareto-front membership is a plain comparison of the plotted numbers: layout, not statistics.
+- One break-even figure at the snapshot's single assumed rate, stated once. The mock-up's $60/$100/$150 bands are gone.
+- Dropped: the mock-up's "in-region +10%" toggle. It would need cost maths in JS or precomputed variants in the snapshot, and the PRD lists neither.
+- Chart.js and `site/vendor/` are removed; the SVG replaces them. The mock-up's Red Hat fonts were not self-hosted; the page uses the system font stack, so it loads nothing from Google Fonts or any CDN.
+- A scenario switcher shows the synthetic private eval; SWE-bench Verified is the default.
+
+### Decision: plainer page, short names, stepped Pareto front
+
+A second pass on the page, aimed at saying less and showing the front clearly:
+
+- Neutral greys on white, with a matching dark mode through `light-dark()`. One blue accent marks the Pareto front only; the selected pair is ringed in ink (dashed for the baseline). The oxford-blue band and magenta are gone.
+- The headline is the verdict alone ("Reliably better, at a higher cost."); the pickers above it name the pair. Four figures with short labels. The hourly rate appears once, in the break-even label.
+- Short names come from a lookup keyed by model id in the page, with effort appended when it is not the default or when one model has several efforts in a scenario. Unknown ids fall back to the id without its date suffix. A `short` field in the snapshot was not needed: the names are display only.
+- The front is a step line (with a budget between two front points, the cheaper one is the best you can buy), and the region it dominates is shaded. Front points are solid, dominated points hollow, whiskers faint. Cost uses a log axis when the dearest config costs more than four times the cheapest.
+- Labels are placed greedily: the selected pair first, then the front, then the rest, trying spots around each point and avoiding other points, labels and the pair arrow. A label with no free spot shows on hover or keyboard focus. Points are focusable buttons with a full description.
+- Takeaways shrink to the front's members and a dominated count. The table drops the tasks, range and price columns; the range sits beside the pass rate and an override price is marked beside the cost.
+- A second pass fixed accessibility gaps. The chart was `role="img"`, which hides the focusable points inside it from screen readers; it is now a group. Table rows select through a real button, not a click on the row. The faint grey for hollow points rose to at least 3.2:1 against both the page and the shaded region.
+- Also in that pass: label halos take the shade colour inside the dominated region, axis labels and the pair arrow count as obstacles for labels, the legend explains the candidate and baseline rings, the pickers size to the selected name, and hovering a row highlights its point (and the reverse). A dash in the last two figures carries the snapshot's note as its tooltip.
+- The unpriced lane does not appear in the current data, so it was checked on a scratch copy of the snapshot with one config's price removed. All 68 ordered pairs in both scenarios resolve through the pickers.
+- The table's "dominated" verdict is the pipeline's paired verdict against the baseline, not the chart's point-estimate front, so a front point (Gemini 3.5 Flash high) can read "dominated" against DeepSeek V4 Pro max. Left as is: both are stated by their own source.

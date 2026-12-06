@@ -50,6 +50,8 @@ def test_snapshot_covers_every_config_and_pair_with_exact_values(tmp_path: Path)
     assert isinstance(opus["cost_per_task"], str)
     Decimal(opus["cost_per_task"])  # money survives as a parseable decimal string
     assert snapshot["headline"]["candidate"] == opus["label"]
+    assert opus["ci_low"] < opus["pass_rate"]["float"] < opus["ci_high"]
+    assert opus["display"]["whisker"]["low"] == opus["ci_low"] * 100
     assert "timestamp" not in json.dumps(snapshot).lower()
 
 

@@ -7,11 +7,11 @@
 
 breakeven-mvp joins task-level eval results with public list prices. It answers one question: **is the dearer model configuration worth it?**
 
-Live page: https://ahouinu.github.io/breakeven-mvp/
+View the live page at https://ahouinu.github.io/breakeven-mvp/.
 
 The spec is [docs/PRD.md](docs/PRD.md).
 
-This is a timeboxed fun project. No further changes are planned.
+This is a time-limited project built for fun. No further changes are planned.
 
 ## Why a separate pipeline
 
@@ -114,7 +114,7 @@ mise run pipeline -- --hourly-rate 80   # another assumed rate for break-even ti
 - **`snapshot.json`**: precomputed metrics and verdicts for every configuration and ordered pair. Outputs are deterministic (`Decimal` money, stable sorts, seeded bootstrap, no wall-clock time). Two runs on the same inputs produce byte-identical output.
 - **GitHub Pages**: a static page that renders `snapshot.json` directly. It shows a Pareto scatter of cost per task against pass rate with CI whiskers, a summary table, a verdict callout and attribution.
 
-The page is live at https://ahouinu.github.io/breakeven-mvp/. It is published from the `gh-pages` branch, which holds only the built site. `mise run preview` builds and serves it locally on http://localhost:8000. To update the live page, rebuild with `mise run site` and push the built `site/` to `gh-pages`.
+The page is live at https://ahouinu.github.io/breakeven-mvp/. It is published from the `gh-pages` branch, which contains only the built site. Run `mise run preview` to build and serve it locally at http://localhost:8000. To update the live page, rebuild with `mise run site` and push the built `site/` directory to `gh-pages`.
 
 ## Limitations
 
@@ -124,9 +124,9 @@ The page is live at https://ahouinu.github.io/breakeven-mvp/. It is published fr
 - The newest anonymously readable Epoch runs are from mid-2026. Newer frontier runs are not publicly accessible.
 - Epoch's CC BY grant does not name the log files. The fixture relies on Epoch publishing the log URLs in its CC BY data and keeps numeric telemetry only. If Epoch objects, we remove `data/` and the public view falls back to Epoch's published pass rates.
 - Verdicts cover marginal variable cost only. They do not model fixed infrastructure, hosting, maintenance or silent failures.
-- The GitHub Actions Pages deploy fails for this repository, which uses SHA-256 object format, so the page is served from the `gh-pages` branch.
-- `--format rich` drops the verdict column at 80 columns. Use `--format plain` or a wider terminal.
-- `run` reads inputs from files, not stdin.
+- Deploying to GitHub Pages via GitHub Actions fails for this repository, most likely because it uses the SHA-256 object format, so the page is served from the `gh-pages` branch.
+- On an 80-column terminal, `--format rich` drops the verdict column. Use `--format plain` or a wider terminal.
+- The `run` command reads inputs from files, not stdin.
 
 Full list: [docs/PRD.md](docs/PRD.md#12-assumptions-and-limitations).
 

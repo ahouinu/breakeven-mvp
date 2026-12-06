@@ -1,6 +1,7 @@
 """`run --format`, the rich renderer, and the `browse` TUI, over the committed inputs."""
 
 import asyncio
+import json
 import re
 from pathlib import Path
 
@@ -101,5 +102,55 @@ def test_browse_shows_every_config_and_switches_baseline(result: PipelineResult)
 
             await pilot.press("q")
         assert tui.return_code == 0
+
+    asyncio.run(scenario())
+
+
+ASSUMPTION = "Break-even time assumes engineering time at $100/h (an assumption, not a valuation)."
+
+
+def test_plain_report_has_one_break_even_column_and_states_the_rate_once(
+    tmp_path: Path,
+) -> None:
+    out = _invoke(tmp_path, "--format", "plain").stdout
+    assert out.count(ASSUMPTION) == 1
+    headers = [line for line in out.splitlines() if line.startswith("candidate")]
+    assert headers
+    for header in headers:
+        assert header.split().count("break-even") == 1
+        assert "/h" not in header
+
+
+def test_rich_report_states_the_rate_once(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("COLUMNS", "200")
+    out = re.sub(r"\x1b\[[0-9;]*m", "", _invoke(tmp_path, "--format", "rich").stdout)
+    assert out.count(ASSUMPTION) == 1
+    assert out.count("/h") == 1
+
+
+def test_hourly_rate_override_reaches_the_report_and_snapshot(tmp_path: Path) -> None:
+    out = _invoke(tmp_path, "--format", "plain", "--hourly-rate", "80").stdout
+    assert "engineering time at $80/h (an assumption, not a valuation)." in out
+    snapshot = json.loads((tmp_path / "snapshot.json").read_text(encoding="utf-8"))
+    assert snapshot["hourly_rate"]["usd_per_hour"] == "80"
+    assert snapshot["hourly_rate"]["role"] == "engineering"
+    assert "bands" not in snapshot
+
+
+@pytest.mark.parametrize("rate", ["0", "-5", "abc", "NaN"])
+def test_hourly_rate_must_be_a_positive_number(tmp_path: Path, rate: str) -> None:
+    result = runner.invoke(app, ["run", "--out", str(tmp_path), *FAST, "--hourly-rate", rate])
+    assert result.exit_code == 2  # a usage error, raised before any work
+    assert not (tmp_path / "snapshot.json").exists()
+
+
+def test_browse_has_one_break_even_column(result: PipelineResult) -> None:
+    async def scenario() -> None:
+        tui = BrowseApp(result)
+        async with tui.run_test(size=(220, 50)):
+            pairs = tui.query_one("#pairs", DataTable)
+            labels = [str(c.label) for c in pairs.columns.values()]
+            assert labels.count("break-even") == 1
+            assert not any("/h" in label for label in labels)
 
     asyncio.run(scenario())

@@ -3,6 +3,7 @@
 import os
 import sys
 from collections.abc import Mapping
+from decimal import Decimal, InvalidOperation
 from enum import StrEnum
 from itertools import chain
 from pathlib import Path
@@ -10,7 +11,7 @@ from typing import TYPE_CHECKING, Annotated
 
 import typer
 
-from breakeven_mvp.analysis.compare import DEFAULT_RESAMPLES
+from breakeven_mvp.analysis.compare import DEFAULT_HOURLY_RATE, DEFAULT_RESAMPLES, RATE_ROLE
 
 if TYPE_CHECKING:
     from breakeven_mvp.analysis.aggregate import PipelineResult
@@ -56,9 +57,28 @@ BaselineOpt = Annotated[
         "config with the lowest cost per task. A label replaces its own scenario's default."
     ),
 ]
+HourlyRateOpt = Annotated[
+    str,
+    typer.Option(
+        "--hourly-rate",
+        help=f"Assumed loaded hourly rate in USD for {RATE_ROLE} time, used only to express "
+        "break-even time. An assumption, not a valuation.",
+    ),
+]
 ResamplesOpt = Annotated[
     int, typer.Option(hidden=True, help="Bootstrap resamples per pair (tests only).")
 ]
+
+
+def parse_hourly_rate(text: str) -> Decimal:
+    """A positive, finite USD amount, kept as `Decimal` (money never passes through float)."""
+    try:
+        rate = Decimal(text)
+    except InvalidOperation as error:
+        raise typer.BadParameter(f"{text!r} is not a number", param_hint="--hourly-rate") from error
+    if not rate.is_finite() or rate <= 0:
+        raise typer.BadParameter(f"{text!r} must be above 0", param_hint="--hourly-rate")
+    return rate
 
 
 def _status(message: str) -> None:
@@ -66,7 +86,12 @@ def _status(message: str) -> None:
 
 
 def compute(
-    private: Path, overrides: Path, seed: int, baseline: str | None, resamples: int
+    private: Path,
+    overrides: Path,
+    seed: int,
+    baseline: str | None,
+    resamples: int,
+    hourly_rate: Decimal = DEFAULT_HOURLY_RATE,
 ) -> PipelineResult:
     """Extract, validate, price, aggregate and compare. Every renderer reads this one result."""
     from breakeven_mvp.analysis.aggregate import UnknownBaselineError, aggregate
@@ -86,6 +111,7 @@ def compute(
             seed=seed,
             resamples=resamples,
             baseline=baseline,
+            hourly_rate=hourly_rate,
         )
     except UnknownBaselineError as error:
         raise typer.BadParameter(str(error), param_hint="--baseline") from error
@@ -106,12 +132,14 @@ def run(
             "NO_COLOR, TERM=dumb or CI is set. plain is the stable format for agents.",
         ),
     ] = Format.AUTO,
+    hourly_rate: HourlyRateOpt = str(DEFAULT_HOURLY_RATE),
     resamples: ResamplesOpt = DEFAULT_RESAMPLES,
 ) -> None:
     """Run the pipeline: extract, validate, price, aggregate, compare, report."""
     from breakeven_mvp.analysis.validate import write_quarantine
 
-    result = compute(private, overrides, seed, baseline, resamples)
+    rate = parse_hourly_rate(hourly_rate)
+    result = compute(private, overrides, seed, baseline, resamples, rate)
     out.mkdir(parents=True, exist_ok=True)
     write_quarantine(result.quarantine, out / "quarantine.jsonl")
     _status(f"Wrote {out / 'quarantine.jsonl'}")
@@ -141,12 +169,14 @@ def browse(
     overrides: OverridesOpt = DEFAULT_OVERRIDES,
     seed: SeedOpt = DEFAULT_SEED,
     baseline: BaselineOpt = None,
+    hourly_rate: HourlyRateOpt = str(DEFAULT_HOURLY_RATE),
     resamples: ResamplesOpt = DEFAULT_RESAMPLES,
 ) -> None:
     """Browse the results in a terminal UI: pick a config to make it the baseline."""
     from breakeven_mvp.tui import BrowseApp
 
-    BrowseApp(compute(private, overrides, seed, baseline, resamples)).run()
+    rate = parse_hourly_rate(hourly_rate)
+    BrowseApp(compute(private, overrides, seed, baseline, resamples, rate)).run()
 
 
 @app.command()

@@ -18,6 +18,7 @@ from fractions import Fraction
 from pydantic import BaseModel, ConfigDict
 
 from breakeven_mvp.analysis.compare import (
+    DEFAULT_HOURLY_RATE,
     DEFAULT_RESAMPLES,
     ConfigOutcomes,
     TaskOutcome,
@@ -93,13 +94,16 @@ class PairSummary(_Frozen):
     ci_high: float
     delta_cost: Decimal
     cost_per_extra_success: Decimal | None
-    break_even_hours: dict[str, Decimal | None]
+    break_even_hours: Decimal | None
+    """Staff time each extra success must save to pay for itself, at `hourly_rate`."""
     verdict: Verdict
 
 
 class PipelineResult(_Frozen):
     seed: int
     resamples: int
+    hourly_rate: Decimal
+    """The one assumed hourly rate break-even time is expressed against (USD per hour)."""
     configs: tuple[ConfigSummary, ...]
     """Sorted by label."""
     pairs: tuple[PairSummary, ...]
@@ -204,6 +208,7 @@ def aggregate(
     seed: int,
     resamples: int = DEFAULT_RESAMPLES,
     baseline: str | None = None,
+    hourly_rate: Decimal = DEFAULT_HOURLY_RATE,
 ) -> PipelineResult:
     scored: dict[RunConfig, list[EvalRecord]] = defaultdict(list)
     for record in validated.scored:
@@ -232,10 +237,12 @@ def aggregate(
             ci_high=r.ci_high,
             delta_cost=r.delta_cost,
             cost_per_extra_success=r.cost_per_extra_success,
-            break_even_hours=dict(r.break_even_hours),
+            break_even_hours=r.break_even_hours,
             verdict=r.verdict,
         )
-        for (cand, base), r in compare_all(outcomes, seed=seed, resamples=resamples).items()
+        for (cand, base), r in compare_all(
+            outcomes, seed=seed, resamples=resamples, hourly_rate=hourly_rate
+        ).items()
     )
 
     used = [entry for s in summaries for entry in s.applied]
@@ -246,6 +253,7 @@ def aggregate(
     return PipelineResult(
         seed=seed,
         resamples=resamples,
+        hourly_rate=hourly_rate,
         configs=tuple(summaries),
         pairs=pairs,
         baselines=_baselines(summaries, baseline),

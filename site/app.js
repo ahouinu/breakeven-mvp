@@ -55,8 +55,8 @@ function renderConfigs(snapshot) {
 }
 
 function renderPairs(snapshot) {
+  document.getElementById("rate-assumption").textContent = snapshot.hourly_rate.assumption;
   const container = document.getElementById("pairs");
-  const bands = snapshot.bands.map((b) => [b.name, b.usd_per_hour]);
   for (const [scenario, baseline] of Object.entries(snapshot.baselines)) {
     const pairs = snapshot.pairs.filter((p) => p.baseline === baseline);
     const wrap = document.createElement("div");
@@ -73,7 +73,7 @@ function renderPairs(snapshot) {
     headerCell(headRow, "95% CI", "num");
     headerCell(headRow, "Δ cost per task", "num");
     headerCell(headRow, "Cost per extra success", "num");
-    for (const [band, rate] of bands) headerCell(headRow, `Break-even, ${band} ($${rate}/h)`, "num");
+    headerCell(headRow, "Break-even time", "num");
     headerCell(headRow, "Verdict");
     head.appendChild(headRow);
     table.appendChild(head);
@@ -91,14 +91,14 @@ function renderPairs(snapshot) {
       cell(row, d.ci, "num");
       cell(row, d.delta_cost, "num");
       cell(row, d.cost_per_extra_success, "num");
-      for (const [band] of bands) cell(row, d.break_even[band], "num");
+      cell(row, d.break_even, "num");
       cell(row, d.verdict);
       body.appendChild(row);
     }
     if (pairs.length === 0) {
       const row = document.createElement("tr");
       const td = cell(row, "No priced candidate shares tasks with this baseline.");
-      td.colSpan = 6 + bands.length;
+      td.colSpan = 7;
       body.appendChild(row);
     }
     table.appendChild(body);

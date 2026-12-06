@@ -9,8 +9,9 @@ from rich.table import Table
 from rich.text import Text
 
 from breakeven_mvp.analysis.aggregate import ConfigSummary, PairSummary, PipelineResult
-from breakeven_mvp.analysis.compare import BANDS, Verdict
+from breakeven_mvp.analysis.compare import Verdict, rate_assumption
 from breakeven_mvp.report import (
+    PAIRS_NOTE,
     UNPRICED,
     break_even_for,
     extra_success_cost,
@@ -66,10 +67,8 @@ def pair_table(pairs: list[PairSummary], title: str | None = None) -> Table:
         title=None if title is None else Text(title), title_justify="left", header_style="bold"
     )
     table.add_column("candidate", no_wrap=True)
-    for name in ("Δpass", "95% CI", "Δcost/task", "$/extra\nsuccess"):
+    for name in ("Δpass", "95% CI", "Δcost/task", "$/extra\nsuccess", "break-even"):
         table.add_column(name, justify="right", no_wrap=True)
-    for name, rate in BANDS.items():
-        table.add_column(f"BE {name}\n${rate}/h", justify="right", no_wrap=True)
     table.add_column("verdict", no_wrap=True)
     for p in pairs:
         table.add_row(
@@ -79,7 +78,7 @@ def pair_table(pairs: list[PairSummary], title: str | None = None) -> Table:
                 f"[{pp(p.ci_low)}, {pp(p.ci_high)}]",
                 signed_usd(p.delta_cost),
                 extra_success_cost(p),
-                *(break_even_for(p, band) for band in BANDS),
+                break_even_for(p),
                 verdict_text(p.verdict),
             )
         )
@@ -97,12 +96,7 @@ def renderables(result: PipelineResult) -> list[RenderableType]:
         Text(f"seed {result.seed}, {result.resamples} bootstrap resamples per pair", style="dim"),
         config_table(result.configs),
         Text("Verdicts against the baseline", style="bold"),
-        Text(
-            "Deltas are candidate minus baseline over shared tasks. BE = break-even staff time "
-            "per extra success. $/extra success and BE show only when the CI lower bound is "
-            "above 0.",
-            style="dim",
-        ),
+        Text(f"{PAIRS_NOTE}\n{rate_assumption(result.hourly_rate)}", style="dim"),
     ]
     for scenario, baseline in result.baselines.items():
         pairs = [p for p in result.pairs if p.baseline == baseline]

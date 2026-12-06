@@ -81,7 +81,7 @@ def _pair(ci_low: float, hours: str) -> PairSummary:
         ci_high=0.2,
         delta_cost=Decimal("1"),
         cost_per_extra_success=Decimal("10"),
-        break_even_hours={"ops": Decimal(hours)},
+        break_even_hours=Decimal(hours),
         verdict=Verdict.TRADE_OFF,
     )
 
@@ -90,10 +90,10 @@ def test_cost_per_extra_success_shows_only_when_the_ci_lower_bound_is_above_zero
     assert _pair_display(_pair(0.01, "2"))["cost_per_extra_success"] == "+$10.00"
     hidden = _pair_display(_pair(0.0, "2"))
     assert hidden["cost_per_extra_success"] is None
-    assert hidden["break_even"] == {"ops": None}
+    assert hidden["break_even"] is None
 
 
 def test_break_even_is_minutes_under_an_hour() -> None:
-    assert _pair_display(_pair(0.01, "0.25"))["break_even"] == {"ops": "15 min"}
-    assert _pair_display(_pair(0.01, "1.25"))["break_even"] == {"ops": "1.2 h"}
-    assert _pair_display(_pair(0.01, "0.001"))["break_even"] == {"ops": "<1 min"}
+    assert _pair_display(_pair(0.01, "0.25"))["break_even"] == "15 min"
+    assert _pair_display(_pair(0.01, "1.25"))["break_even"] == "1.2 h"
+    assert _pair_display(_pair(0.01, "0.001"))["break_even"] == "<1 min"

@@ -5,7 +5,7 @@ from fractions import Fraction
 import pytest
 
 from breakeven_mvp.analysis.compare import (
-    BANDS,
+    DEFAULT_HOURLY_RATE,
     ConfigOutcomes,
     TaskOutcome,
     Verdict,
@@ -139,15 +139,22 @@ def test_no_shared_tasks_raises() -> None:
 
 def test_cost_per_extra_success_and_break_even_hours_by_hand() -> None:
     # Δpass = 3/4 - 1/4 = 1/2 a task; Δcost = $150 a task.
-    # Cost per extra success = 150 / (1/2) = $300: 5 h at $60, 3 h at $100, 2 h at $150.
+    # Cost per extra success = 150 / (1/2) = $300: 3 h at the default $100/h, 4 h at $75/h.
     candidate = outcomes([1, 1, 1, 0], "200")
     baseline = outcomes([1, 0, 0, 0], "50")
     result = compare(candidate, baseline, seed=SEED, resamples=FAST)
     assert result.delta_pass == Fraction(1, 2)
     assert result.delta_cost == Decimal(150)
     assert result.cost_per_extra_success == Decimal(300)
-    assert result.break_even_hours == {"ops": Decimal(5), "eng": Decimal(3), "specialist": 2}
-    assert list(result.break_even_hours) == list(BANDS)
+    assert DEFAULT_HOURLY_RATE == 100
+    assert result.break_even_hours == Decimal(3)
+    at_75 = compare(candidate, baseline, seed=SEED, resamples=FAST, hourly_rate=Decimal(75))
+    assert at_75.break_even_hours == Decimal(4)
+
+
+def test_hourly_rate_must_be_positive() -> None:
+    with pytest.raises(ValueError, match="hourly_rate"):
+        compare(outcomes([1], "1"), outcomes([0], "1"), seed=SEED, hourly_rate=Decimal(0))
 
 
 def test_cost_per_extra_success_keeps_thirds_exact() -> None:
@@ -163,7 +170,7 @@ def test_no_extra_success_gives_none(candidate_passes: list[int]) -> None:
     baseline = outcomes([1, 0, 0, 0], "1")
     result = compare(candidate, baseline, seed=SEED, resamples=FAST)
     assert result.cost_per_extra_success is None
-    assert result.break_even_hours == dict.fromkeys(BANDS)
+    assert result.break_even_hours is None
 
 
 def test_saving_gives_negative_cost_per_success_and_no_break_even() -> None:
@@ -171,7 +178,7 @@ def test_saving_gives_negative_cost_per_success_and_no_break_even() -> None:
     baseline = outcomes([0, 1], "3")
     result = compare(candidate, baseline, seed=SEED, resamples=FAST)
     assert result.cost_per_extra_success == Decimal(-4)
-    assert result.break_even_hours == dict.fromkeys(BANDS)
+    assert result.break_even_hours is None
 
 
 def test_task_outcome_from_trials() -> None:

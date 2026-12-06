@@ -24,12 +24,18 @@ from fractions import Fraction
 
 DEFAULT_RESAMPLES = 10_000
 
-BANDS: Mapping[str, Decimal] = {
-    "ops": Decimal(60),
-    "eng": Decimal(100),
-    "specialist": Decimal(150),
-}
-"""Staff-hour rates in USD per hour (PRD §7), in report order."""
+RATE_ROLE = "engineering"
+DEFAULT_HOURLY_RATE = Decimal(100)
+"""The one assumed loaded hourly rate, USD, for `RATE_ROLE` time (PRD §7). Break-even time is
+expressed against it. It is an assumption for scale, not a valuation of anyone's work."""
+
+
+def rate_assumption(hourly_rate: Decimal) -> str:
+    """The single line every output states once, in its header or caveats."""
+    return (
+        f"Break-even time assumes {RATE_ROLE} time at ${hourly_rate}/h "
+        "(an assumption, not a valuation)."
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,8 +86,8 @@ class PairResult:
     """Mean cost per task, USD."""
     cost_per_extra_success: Decimal | None
     """`delta_cost / delta_pass`; None when `delta_pass <= 0`. Negative when the candidate saves."""
-    break_even_hours: Mapping[str, Decimal | None]
-    """Per band in `BANDS`: `cost_per_extra_success / rate`; None unless that is positive."""
+    break_even_hours: Decimal | None
+    """`cost_per_extra_success / hourly_rate`; None unless that is positive."""
     verdict: Verdict
 
 
@@ -119,8 +125,11 @@ def compare(
     *,
     seed: int,
     resamples: int = DEFAULT_RESAMPLES,
+    hourly_rate: Decimal = DEFAULT_HOURLY_RATE,
 ) -> PairResult:
     """Compare candidate against baseline on the tasks both have outcomes for."""
+    if hourly_rate <= 0:
+        raise ValueError(f"hourly_rate must be positive, got {hourly_rate}")
     shared = sorted(candidate.keys() & baseline.keys())
     if not shared:
         raise ValueError("candidate and baseline share no tasks")
@@ -137,12 +146,9 @@ def compare(
         # Divide by the exact Fraction without rounding it through float first.
         cost_per_extra_success = delta_cost * delta_pass.denominator / delta_pass.numerator
 
-    break_even_hours: dict[str, Decimal | None] = {
-        band: cost_per_extra_success / rate
-        if cost_per_extra_success is not None and cost_per_extra_success > 0
-        else None
-        for band, rate in BANDS.items()
-    }
+    break_even_hours: Decimal | None = None
+    if cost_per_extra_success is not None and cost_per_extra_success > 0:
+        break_even_hours = cost_per_extra_success / hourly_rate
 
     return PairResult(
         shared_tasks=n,
@@ -167,6 +173,7 @@ def compare_all(
     *,
     seed: int,
     resamples: int = DEFAULT_RESAMPLES,
+    hourly_rate: Decimal = DEFAULT_HOURLY_RATE,
 ) -> dict[tuple[str, str], PairResult]:
     """Every ordered pair `(candidate, baseline)`, labels sorted, candidate-major.
 
@@ -183,5 +190,6 @@ def compare_all(
                 outcomes[base],
                 seed=pair_seed(seed, cand, base),
                 resamples=resamples,
+                hourly_rate=hourly_rate,
             )
     return results

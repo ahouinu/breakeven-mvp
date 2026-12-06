@@ -4,7 +4,7 @@ from decimal import ROUND_HALF_EVEN, Decimal
 from fractions import Fraction
 
 from breakeven_mvp.analysis.aggregate import ConfigSummary, PairSummary, PipelineResult
-from breakeven_mvp.analysis.compare import BANDS
+from breakeven_mvp.analysis.compare import rate_assumption
 from breakeven_mvp.pricing.overrides import Override
 
 UNPRICED = "unpriced"
@@ -51,10 +51,16 @@ def extra_success_cost(pair: PairSummary) -> str:
     return signed_usd(pair.cost_per_extra_success, 2) if real_gain(pair) else "-"
 
 
-def break_even_for(pair: PairSummary, band: str) -> str:
-    """Break-even time for one band. It divides the cost per extra success, so it shows only
-    when that does."""
-    return break_even(pair.break_even_hours[band]) if real_gain(pair) else "-"
+def break_even_for(pair: PairSummary) -> str:
+    """Break-even time. It divides the cost per extra success, so it shows only when that does."""
+    return break_even(pair.break_even_hours) if real_gain(pair) else "-"
+
+
+PAIRS_NOTE = (
+    "Deltas are candidate minus baseline over shared tasks. Break-even = staff time each extra "
+    "success must save to pay for itself. $/extra success and break-even show only when the CI "
+    "lower bound is above 0."
+)
 
 
 def _table(header: list[str], rows: list[list[str]]) -> list[str]:
@@ -88,7 +94,6 @@ def _config_rows(configs: tuple[ConfigSummary, ...]) -> list[str]:
 
 
 def _pair_rows(pairs: list[PairSummary]) -> list[str]:
-    band_names = [f"BE {name} ${rate}/h" for name, rate in BANDS.items()]
     rows = [
         [
             p.candidate,
@@ -96,12 +101,12 @@ def _pair_rows(pairs: list[PairSummary]) -> list[str]:
             f"[{pp(p.ci_low)}, {pp(p.ci_high)}]",
             signed_usd(p.delta_cost),
             extra_success_cost(p),
-            *(break_even_for(p, band) for band in BANDS),
+            break_even_for(p),
             str(p.verdict),
         ]
         for p in pairs
     ]
-    header = ["candidate", "Δpass", "95% CI", "Δcost/task", "$/extra success", *band_names]
+    header = ["candidate", "Δpass", "95% CI", "Δcost/task", "$/extra success", "break-even"]
     return _table([*header, "verdict"], rows)
 
 
@@ -125,10 +130,8 @@ def render(result: PipelineResult) -> str:
     out.append("")
 
     out.append("Verdicts against the baseline")
-    out.append(
-        "Deltas are candidate minus baseline over shared tasks. BE = break-even staff time "
-        "per extra success. $/extra success and BE show only when the CI lower bound is above 0."
-    )
+    out.append(PAIRS_NOTE)
+    out.append(rate_assumption(result.hourly_rate))
     for scenario, baseline in result.baselines.items():
         pairs = [p for p in result.pairs if p.baseline == baseline]
         out.append("")

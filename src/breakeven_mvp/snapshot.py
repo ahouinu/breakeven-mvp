@@ -26,9 +26,10 @@ from typing import Any
 from pydantic import BaseModel
 
 from breakeven_mvp.analysis.aggregate import ConfigSummary, PairSummary, PipelineResult
-from breakeven_mvp.analysis.compare import BANDS, Verdict
+from breakeven_mvp.analysis.compare import RATE_ROLE, Verdict, rate_assumption
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
+"""2: one assumed hourly rate (`hourly_rate`) replaced the three rate bands."""
 HEADLINE_SCENARIO = "swe_bench_verified"
 """The page's verdict callout: in this scenario, the priced config with the best pass rate
 against the scenario's baseline. The default baseline is the cheapest config, so the callout
@@ -138,18 +139,16 @@ def _config_display(c: ConfigSummary) -> dict[str, Any]:
 
 
 def _pair_display(p: PairSummary) -> dict[str, Any]:
-    # Cost per extra success, and the break-even hours derived from it, mean something only
+    # Cost per extra success, and the break-even time derived from it, mean something only
     # when the gain is real: the CI's lower bound is above 0.
     real_gain = p.ci_low > 0 and p.cost_per_extra_success is not None
+    hours = p.break_even_hours
     return {
         "delta_pass": _pp(p.delta_pass),
         "ci": f"[{_pp(p.ci_low)}, {_pp(p.ci_high)}]",
         "delta_cost": _signed_usd(p.delta_cost),
         "cost_per_extra_success": _signed_usd(p.cost_per_extra_success, 2) if real_gain else None,
-        "break_even": {
-            band: _break_even(hours) if real_gain and hours is not None else None
-            for band, hours in p.break_even_hours.items()
-        },
+        "break_even": _break_even(hours) if real_gain and hours is not None else None,
         "verdict": _verdict_text(p),
     }
 
@@ -169,11 +168,10 @@ def _headline(result: PipelineResult) -> dict[str, Any] | None:
     )
     if shown["cost_per_extra_success"] is not None:
         sentence += f" That is {shown['cost_per_extra_success']} per extra success."
-        eng = shown["break_even"].get("eng")
-        if eng is not None:
+        if shown["break_even"] is not None:
             sentence += (
-                f" It pays off if a failure costs more than {eng} of an engineer "
-                f"at ${BANDS['eng']}/h."
+                f" It pays for itself if each extra success saves more than "
+                f"{shown['break_even']} of staff time."
             )
     return {
         "scenario": HEADLINE_SCENARIO,
@@ -218,8 +216,11 @@ def build_snapshot(result: PipelineResult, inputs: SnapshotInputs) -> dict[str, 
         "inputs": describe_inputs(inputs),
         "seed": result.seed,
         "resamples": result.resamples,
-        # A list, so the page keeps the report's band order under sort_keys.
-        "bands": [{"name": name, "usd_per_hour": rate} for name, rate in BANDS.items()],
+        "hourly_rate": {
+            "role": RATE_ROLE,
+            "usd_per_hour": result.hourly_rate,
+            "assumption": rate_assumption(result.hourly_rate),
+        },
         "baselines": result.baselines,
         "headline": _headline(result),
         "configs": configs,

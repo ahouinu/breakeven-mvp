@@ -10,7 +10,7 @@ from textual.binding import Binding
 from textual.widgets import DataTable, Footer, Header, Static
 
 from breakeven_mvp.analysis.aggregate import PipelineResult
-from breakeven_mvp.analysis.compare import BANDS
+from breakeven_mvp.analysis.compare import rate_assumption
 from breakeven_mvp.report import (
     UNPRICED,
     break_even_for,
@@ -63,8 +63,9 @@ class BrowseApp(App[None]):
                 key=c.label,
             )
         pairs = self.query_one("#pairs", DataTable)
-        pairs.add_columns("candidate", "Δpass", "95% CI", "Δcost/task", "$/extra success")
-        pairs.add_columns(*(f"BE {name} ${rate}/h" for name, rate in BANDS.items()), "verdict")
+        pairs.add_columns(
+            "candidate", "Δpass", "95% CI", "Δcost/task", "$/extra success", "break-even", "verdict"
+        )
         self.show_pairs()
         configs.focus()
 
@@ -73,6 +74,7 @@ class BrowseApp(App[None]):
         title = f"Pairs against baseline {self.baseline}"
         if not pairs:
             title += ": none (unpriced, or no priced candidate shares its tasks)"
+        title += f"\n{rate_assumption(self.result.hourly_rate)}"
         self.query_one("#pairs-title", Static).update(Text(title))
         table = self.query_one("#pairs", DataTable)
         table.clear()
@@ -84,7 +86,7 @@ class BrowseApp(App[None]):
                     f"[{pp(p.ci_low)}, {pp(p.ci_high)}]",
                     signed_usd(p.delta_cost),
                     extra_success_cost(p),
-                    *(break_even_for(p, band) for band in BANDS),
+                    break_even_for(p),
                     verdict_text(p.verdict),
                 ),
                 key=p.candidate,

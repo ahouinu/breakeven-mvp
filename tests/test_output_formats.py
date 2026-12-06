@@ -1,6 +1,7 @@
 """`run --format`, the rich renderer, and the `browse` TUI, over the committed inputs."""
 
 import asyncio
+import re
 from pathlib import Path
 
 import pytest
@@ -59,8 +60,13 @@ def test_auto_off_a_tty_is_the_plain_report_and_status_goes_to_stderr(tmp_path: 
     assert "Comparing configs" not in auto.stdout
 
 
-def test_rich_renders_tables_with_labels_intact(tmp_path: Path) -> None:
-    out = _invoke(tmp_path, "--format", "rich").stdout
+def test_rich_renders_tables_with_labels_intact(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # FORCE_COLOR makes Rich treat the runner as an 80-column terminal, which truncates
+    # the verdict column; pin the width. Strip styling: ANSI codes split words.
+    monkeypatch.setenv("COLUMNS", "200")
+    out = re.sub(r"\x1b\[[0-9;]*m", "", _invoke(tmp_path, "--format", "rich").stdout)
     assert "┏" in out
     assert "epoch/qwen3.7-max@default [swe_bench_verified]" in out  # not eaten as markup
     assert "trade_off" in out

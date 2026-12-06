@@ -363,5 +363,8 @@ def test_cli_rejects_a_concurrency_below_one() -> None:
 def test_cli_help_lists_its_options() -> None:
     result = CliRunner().invoke(app, ["--help"])
     assert result.exit_code == 0
-    assert "--concurrency" in result.output
-    assert "--out" in result.output
+    # Typer forces styled help when GITHUB_ACTIONS or FORCE_COLOR is set, and the
+    # styling splits option names, so compare the unstyled text.
+    help_text = re.sub(r"\x1b\[[0-9;]*m", "", result.output)
+    assert "--concurrency" in help_text
+    assert "--out" in help_text

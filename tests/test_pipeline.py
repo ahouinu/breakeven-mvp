@@ -24,7 +24,7 @@ from breakeven_mvp.pricing.price import UnpricedReason
 
 runner = CliRunner()
 FAST = ["--resamples", "200"]
-"""10,000 resamples over all 44 pairs take about 7 s; tests run 200, the product 10,000."""
+"""10,000 resamples over all 54 pairs take about 7 s; tests run 200, the product 10,000."""
 
 PRD_PASS_COUNTS = {
     "anthropic/claude-opus-4-7@max [swe_bench_verified]": (404, 484),
@@ -36,8 +36,10 @@ PRD_PASS_COUNTS = {
     "openai/gpt-5-2025-08-07@high [swe_bench_verified]": (356, 484),
     "openai/gpt-5-2025-08-07@medium [swe_bench_verified]": (346, 484),
 }
-GATEWAY_HIGH = "anthropic/claude-sonnet-4-6@high [internal-gateway]"
-GATEWAY_MEDIUM = "anthropic/claude-sonnet-4-6@medium [internal-gateway]"
+SYNTHETIC_A = "anthropic/synthetic-model-a@medium [synthetic-gateway]"
+SYNTHETIC_B = "anthropic/synthetic-model-b@medium [synthetic-gateway]"
+SYNTHETIC_C_MEDIUM = "anthropic/synthetic-model-c@medium [synthetic-gateway]"
+SYNTHETIC_C_HIGH = "anthropic/synthetic-model-c@high [synthetic-gateway]"
 
 
 def _run(out: Path, *args: str) -> str:
@@ -72,16 +74,34 @@ def test_default_run_shows_the_eight_epoch_configs_with_prd_pass_counts(
     assert counts == PRD_PASS_COUNTS
 
 
-def test_private_eval_end_to_end_uses_the_negotiated_price(
+def _verdict_of(section: str, candidate: str) -> str:
+    return next(line for line in section.splitlines() if line.startswith(candidate)).split()[-1]
+
+
+def test_private_eval_end_to_end_uses_the_synthetic_prices(
     default_report: tuple[str, Path],
 ) -> None:
     report, _ = default_report
     verdicts = report.split("Verdicts against the baseline")[1].split("Quarantine")[0]
-    assert f"synthetic_internal_tickets: baseline {GATEWAY_MEDIUM}" in verdicts
-    assert GATEWAY_HIGH in verdicts
-    assert "price for {'provider': 'anthropic', 'model': 'claude-sonnet-4-6'" in report
-    gateway_rows = [line for line in report.splitlines() if "[internal-gateway]" in line]
-    assert any(line.endswith("override") for line in gateway_rows)
+    private = verdicts.split(f"synthetic_internal_tickets: baseline {SYNTHETIC_A}")[1]
+    assert _verdict_of(private, SYNTHETIC_B) == "trade_off"
+    assert _verdict_of(private, SYNTHETIC_C_HIGH) == "trade_off"
+    assert _verdict_of(private, SYNTHETIC_C_MEDIUM) == "dominated"
+    for model in ("synthetic-model-a", "synthetic-model-b", "synthetic-model-c"):
+        assert f"price for {{'provider': 'anthropic', 'model': '{model}'" in report
+    configs = report.split("Configs")[1].split("Verdicts")[0].splitlines()
+    gateway_rows = [line for line in configs if "[synthetic-gateway]" in line]
+    assert len(gateway_rows) == 4
+    assert all(line.endswith("override") for line in gateway_rows)
+
+
+def test_private_pairs_cover_dominates_and_inconclusive(tmp_path: Path) -> None:
+    report = _run(tmp_path, "--baseline", SYNTHETIC_C_MEDIUM)
+    private = report.split(f"synthetic_internal_tickets: baseline {SYNTHETIC_C_MEDIUM}")[1]
+    private = private.split("Quarantine")[0]
+    assert _verdict_of(private, SYNTHETIC_B) == "dominates"
+    assert _verdict_of(private, SYNTHETIC_A) == "inconclusive"
+    assert _verdict_of(private, SYNTHETIC_C_HIGH) == "trade_off"
 
 
 def test_private_input_replaces_the_synthetic_example(tmp_path: Path) -> None:
@@ -92,8 +112,8 @@ def test_private_input_replaces_the_synthetic_example(tmp_path: Path) -> None:
 
     report = _run(tmp_path / "out", "--input", str(private))
 
-    assert GATEWAY_MEDIUM in report
-    assert GATEWAY_HIGH not in report
+    assert SYNTHETIC_C_MEDIUM in report
+    assert SYNTHETIC_C_HIGH not in report
     assert "claude-opus-4-7@max" in report  # the Epoch fixture is still read
 
 
@@ -138,7 +158,7 @@ def test_baseline_option_replaces_its_scenarios_default(tmp_path: Path) -> None:
     base = "openai/gpt-5-2025-08-07@medium [swe_bench_verified]"
     report = _run(tmp_path, "--baseline", base)
     assert f"swe_bench_verified: baseline {base}" in report
-    assert f"synthetic_internal_tickets: baseline {GATEWAY_MEDIUM}" in report
+    assert f"synthetic_internal_tickets: baseline {SYNTHETIC_A}" in report
 
 
 # Unit level: validate and aggregate on hand-built records.

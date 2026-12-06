@@ -56,30 +56,37 @@ def comparable(item: AdapterItem) -> tuple[object, ...]:
 
 def test_example_parses_to_expected_records_and_rejections() -> None:
     records, rejected = read(EXAMPLE)
-    assert len(records) == 30
+    assert len(records) == 85
     assert sum(record.passed is None for record in records) == 1
     assert [r.reason for r in rejected] == [RejectReason.TOKEN_IDENTITY]
-    assert rejected[0].raw_ref == "private_eval.jsonl:16"
+    assert rejected[0].raw_ref == "private_eval.jsonl:43"
 
 
-def test_example_is_a_baseline_and_candidate_with_repeated_trials() -> None:
+def test_example_is_four_synthetic_configs_with_repeated_trials() -> None:
     records, _ = read(EXAMPLE)
-    by_effort = Counter(record.config.effort for record in records)
-    assert by_effort == {"medium": 15, "high": 15}
+    by_config = Counter((r.config.model, r.config.effort) for r in records)
+    assert by_config == {
+        ("synthetic-model-a", "medium"): 21,
+        ("synthetic-model-b", "medium"): 21,
+        ("synthetic-model-c", "medium"): 21,
+        ("synthetic-model-c", "high"): 22,  # one more: the unscored trial
+    }
+    assert {r.config.harness for r in records} == {"synthetic-gateway"}
+    assert all(r.config.model.startswith("synthetic-") for r in records)
     assert {record.trial for record in records} == {0, 1}
     assert {record.provenance.source for record in records} == {"private"}
     assert {record.provenance.licence for record in records} == {"synthetic"}
     assert all(record.scenario_id.startswith("synthetic") for record in records)
 
 
-def test_example_configs_take_the_negotiated_price() -> None:
+def test_example_configs_take_their_synthetic_price() -> None:
     records, _ = read(EXAMPLE)
     overrides = load_overrides(ROOT / "data" / "price_overrides.yaml").overrides
     negotiated = [o for o in overrides if isinstance(o, PriceOverride)]
     configs: set[RunConfig] = {record.config for record in records}
     for config in configs:
         assert [o for o in negotiated if o.match.matches(config)], config
-    assert all("synthetic" in o.source for o in negotiated if o.match.harness)
+    assert all(o.source.startswith("synthetic:") for o in negotiated if o.match.harness)
 
 
 # --- CSV mirrors JSONL -------------------------------------------------------------------

@@ -42,8 +42,8 @@ def test_two_runs_write_byte_identical_snapshots(tmp_path: Path) -> None:
 def test_snapshot_covers_every_config_and_pair_with_exact_values(tmp_path: Path) -> None:
     snapshot: dict[str, Any] = json.loads(_run(tmp_path))
     assert snapshot["schema_version"] == SCHEMA_VERSION
-    assert len(snapshot["configs"]) == 10
-    assert len(snapshot["pairs"]) == 7 * 6 + 2  # 7 priced Epoch configs, 2 gateway configs
+    assert len(snapshot["configs"]) == 12
+    assert len(snapshot["pairs"]) == 7 * 6 + 4 * 3  # 7 priced Epoch configs, 4 synthetic ones
     opus = next(c for c in snapshot["configs"] if c["label"].startswith("anthropic/claude-opus"))
     assert opus["pass_rate"]["exact"] == "101/121"  # 404 of 484
     assert opus["pass_rate"]["float"] == float(Fraction(404, 484))

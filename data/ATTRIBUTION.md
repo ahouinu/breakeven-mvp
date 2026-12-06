@@ -1,6 +1,6 @@
 # Data attribution
 
-Files under `data/` are not covered by the code's MIT licence. They keep the licence of their source, CC BY 4.0, and so does any `snapshot.json` derived from them.
+Files under `data/` are not covered by the code's MIT licence. Each keeps the licence of its source, listed below. The Epoch fixture is CC BY 4.0, and so is any `snapshot.json` derived from it.
 
 ## Epoch AI Benchmarking Hub
 
@@ -18,3 +18,7 @@ Files under `data/` are not covered by the code's MIT licence. They keep the lic
 ## SWE-bench Verified
 
 The task IDs name tasks from SWE-bench Verified, licensed under the [MIT licence](https://github.com/swe-bench/SWE-bench/blob/main/LICENSE). No task content (problem statements, repository code, patches or tests) is included.
+
+## genai-prices
+
+`data/prices/genai_prices_196a8bf8.json` holds model list prices from [pydantic/genai-prices](https://github.com/pydantic/genai-prices) (MIT), commit `196a8bf8`, file `prices/new_data/v2/data_slim.json`, trimmed to the six mapped models. The file's `source` header records the full file's sha256.

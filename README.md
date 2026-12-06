@@ -4,6 +4,27 @@ Joins task-level eval results with first-party list prices to answer one questio
 
 Work in progress. The spec is [docs/PRD.md](docs/PRD.md).
 
+## What it measures
+
+Every pair of configurations is compared on the intersection of tasks both ran (a paired comparison), using a paired bootstrap 95% confidence interval for the pass-rate difference.
+
+For each candidate compared against a baseline, the pipeline reports:
+
+- **Cost per extra success**: extra cost per task divided by extra pass rate — what you pay for each additional solved task, independent of labour rates.
+- **Break-even staff hours**: cost per extra success expressed as the human fallback time an extra win must save to pay for itself, shown at $60/h (Ops), $100/h (Eng), and $150/h (Specialist).
+- **Verdict**, checked in order:
+  - **Dominates**: cheaper or the same cost, with a reliable gain in pass rate (CI above zero).
+  - **Dominated**: the same cost or dearer, with no reliable gain in pass rate (CI lower bound at or below zero, including noise-level gains).
+  - **Trade-off**: dearer with a reliable gain, or cheaper with a reliable drop — judged against the three staff-hour bands.
+  - **Inconclusive**: cheaper, but the pass-rate CI crosses zero.
+
+## Data and pricing
+
+- **Public sample**: 8 configurations from Epoch AI's SWE-bench Verified runs, reduced at fetch time to numeric telemetry only (task IDs, scores, token counts, and config labels) — never raw logs, prompts, or transcripts. Epoch AI data is CC BY 4.0 and SWE-bench task IDs are MIT; see [data/ATTRIBUTION.md](data/ATTRIBUTION.md).
+- **List prices**: first-party list prices from [pydantic/genai-prices](https://github.com/pydantic/genai-prices) (MIT), pinned at commit `196a8bf8`. Resellers are never used automatically.
+- **Synthetic private eval**: `examples/private_eval.jsonl` pairs a small synthetic dataset with a fictional negotiated price, showing how an enterprise brings its own evals and rates.
+- **Price overrides**: `data/price_overrides.yaml` holds negotiated prices, deliberate unpriced decisions, an optional enterprise discount on catalogue prices, and an optional in-region premium.
+
 ## Run
 
 With [mise](https://mise.jdx.dev):
@@ -21,6 +42,33 @@ uv sync
 uv run pytest
 uv run cost-pipeline --help
 ```
+
+Run the pipeline:
+
+```bash
+mise run pipeline -- --input <evals.jsonl|csv> --overrides <yaml> --out <dir> --seed <int>
+```
+
+With no arguments, it runs the committed Epoch fixture plus the synthetic private eval.
+
+## Outputs
+
+- **CLI report**: per-config pass rate and cost metrics, pair verdicts against a chosen baseline, quarantine counts and reasons, unpriced configs, applied overrides, and pricing caveats.
+- **`snapshot.json`**: precomputed metrics and verdicts for every configuration and ordered pair. Deterministic (`Decimal` money, stable sorts, seeded bootstrap, no wall-clock time): two runs on the same inputs produce byte-identical output.
+- **GitHub Pages**: a static page that renders `snapshot.json` directly (Pareto scatter of cost per task against pass rate with CI whiskers, summary table, verdict callout, and attribution).
+
+Live snapshot: <!-- Pages URL -->
+
+## Limitations
+
+- SWE-bench Verified tasks are not your production tasks; public data proves the method, while private evals make it relevant.
+- Scores come from Epoch AI's Inspect harness rather than vendor-reported numbers; reasoning effort is part of the config, and task and harness versions drift across runs.
+- Prices are one pinned snapshot of first-party list prices at the base tier and off-peak rate, and runs routed through Epoch's proxy are priced at those first-party rates.
+- The newest anonymously readable Epoch runs are from mid-2026; newer frontier runs are not publicly accessible.
+- Epoch's CC BY grant does not name the log files; the fixture relies on Epoch publishing the log URLs in its CC BY data and keeps numeric telemetry only. If Epoch objects, `data/` is removed and the public view falls back to Epoch's published pass rates.
+- Verdicts cover marginal variable cost only; fixed infrastructure, hosting, maintenance, and silent failures are not modelled.
+
+Full list: [docs/PRD.md](docs/PRD.md#12-assumptions-and-limitations).
 
 ## Licence
 

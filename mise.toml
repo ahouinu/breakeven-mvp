@@ -38,4 +38,4 @@ run = "uv run python -m cost_pipeline.fetch"
 
 [tasks.pipeline]
 description = "Run the pipeline (pass args after --)"
-run = "uv run cost-pipeline"
+run = "uv run cost-pipeline run"

@@ -1,0 +1,75 @@
+{
+  "fetched_on": "2026-12-06",
+  "inventory": {
+    "member": "swe_bench_verified.csv",
+    "sha256": "6480176a5d9b1573676fcacc5df5e8c58f9e5fce34025600a19b3bf60617561c",
+    "url": "https://epoch.ai/data/benchmark_data.zip"
+  },
+  "log_url": "https://epoch-benchmarks-staging-public.s3.us-east-2.amazonaws.com/inspect_ai_logs/{}.eval",
+  "runs": {
+    "83hhDhcT9UUrZ2NiUbWSUU": {
+      "csv_logs_url": "https://epoch-benchmarks-staging-public.s3.us-east-2.amazonaws.com/inspect_ai_logs/83hhDhcT9UUrZ2NiUbWSUU.eval",
+      "fetched_bytes": 1140650,
+      "log_bytes": 44113124,
+      "zip_methods": [
+        93
+      ]
+    },
+    "C85Bnci9xVzq5jmt8zNnbw": {
+      "csv_logs_url": "https://epoch-benchmarks-staging-public.s3.us-east-2.amazonaws.com/inspect_ai_logs/C85Bnci9xVzq5jmt8zNnbw.eval",
+      "fetched_bytes": 1144970,
+      "log_bytes": 7302489912,
+      "zip_methods": [
+        8
+      ]
+    },
+    "FCCkMNVHcjLLUDeNFqTGRL": {
+      "csv_logs_url": "https://epoch-benchmarks-staging-public.s3.us-east-2.amazonaws.com/inspect_ai_logs/FCCkMNVHcjLLUDeNFqTGRL.eval",
+      "fetched_bytes": 1139082,
+      "log_bytes": 2197025136,
+      "zip_methods": [
+        8
+      ]
+    },
+    "KEdgiMmtJKHxgGiS82agYj": {
+      "csv_logs_url": "https://epoch-benchmarks-staging-public.s3.us-east-2.amazonaws.com/inspect_ai_logs/KEdgiMmtJKHxgGiS82agYj.eval",
+      "fetched_bytes": 1138403,
+      "log_bytes": 399705709,
+      "zip_methods": [
+        8
+      ]
+    },
+    "WUk3f44JhxtAJaSxi6gFZR": {
+      "csv_logs_url": "https://epoch-benchmarks-staging-public.s3.us-east-2.amazonaws.com/inspect_ai_logs/WUk3f44JhxtAJaSxi6gFZR.eval",
+      "fetched_bytes": 1140689,
+      "log_bytes": 53137664,
+      "zip_methods": [
+        93
+      ]
+    },
+    "dwRzFGTghYEy4HNZajJXoc": {
+      "csv_logs_url": "https://epoch-benchmarks-staging-public.s3.us-east-2.amazonaws.com/inspect_ai_logs/dwRzFGTghYEy4HNZajJXoc.eval",
+      "fetched_bytes": 1138361,
+      "log_bytes": 64827352,
+      "zip_methods": [
+        93
+      ]
+    },
+    "i9HTMbAxcwsrTf2w2FuJ6N": {
+      "csv_logs_url": "https://epoch-benchmarks-staging-public.s3.us-east-2.amazonaws.com/inspect_ai_logs/i9HTMbAxcwsrTf2w2FuJ6N.eval",
+      "fetched_bytes": 1138340,
+      "log_bytes": 1488642255,
+      "zip_methods": [
+        8
+      ]
+    },
+    "nCmGWWMBip2s9AVEZNYXDX": {
+      "csv_logs_url": "https://epoch-benchmarks-staging-public.s3.us-east-2.amazonaws.com/inspect_ai_logs/nCmGWWMBip2s9AVEZNYXDX.eval",
+      "fetched_bytes": 1138364,
+      "log_bytes": 57273274,
+      "zip_methods": [
+        93
+      ]
+    }
+  }
+}

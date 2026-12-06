@@ -11,6 +11,24 @@ The spec is [docs/PRD.md](docs/PRD.md).
 - **Your own evals and rates.** Run your internal evals with negotiated or gateway prices in `data/price_overrides.yaml`. Check whether an enterprise discount or an in-region premium flips a verdict.
 - **Reviews and dashboards.** `snapshot.json` precomputes every config and pair deterministically for a procurement review, a model-choice decision record or a static page. `--format plain` gives agents and scripts a stable report.
 
+## How it works
+
+```mermaid
+flowchart LR
+    epoch["Epoch AI logs<br/>(mise run fetch)"] --> fixture["data/epoch fixture"]
+    fixture --> ingest
+    private["Private eval<br/>JSONL / CSV"] --> ingest
+    ingest["Ingest<br/>adapters + normaliser"] -->|EvalRecord| validate["Validate<br/>quarantine bad rows"]
+    validate --> price["Price<br/>genai-prices + overrides"]
+    price --> aggregate["Aggregate<br/>per config"]
+    aggregate --> compare["Compare<br/>paired bootstrap, verdicts"]
+    compare --> report["CLI report<br/>plain / rich / TUI"]
+    compare --> snapshot["snapshot.json"]
+    snapshot --> page["Static page"]
+```
+
+Adapters only translate source rows into `EvalRecord`, the single data contract. Pricing, validation and statistics happen after it, so a new eval source needs only a new adapter.
+
 ## What it measures
 
 The pipeline compares every pair of configurations on the intersection of tasks both ran (a paired comparison). It uses a paired bootstrap 95% confidence interval for the pass-rate difference.
@@ -86,6 +104,25 @@ The page is not published yet. Build and preview it locally with `mise run site`
 - Verdicts cover marginal variable cost only. They do not model fixed infrastructure, hosting, maintenance or silent failures.
 
 Full list: [docs/PRD.md](docs/PRD.md#12-assumptions-and-limitations).
+
+## Repository layout
+
+```text
+src/breakeven_mvp/
+  contract.py        EvalRecord, the single data contract
+  ingest/            Epoch fetch and adapter, private adapter, per-provider token normaliser
+  pricing/           genai-prices catalogue, model mapping, overrides, price resolution
+  analysis/          validate, aggregate, compare (paired bootstrap and verdicts)
+  cli.py             typer CLI: run, browse, fetch, version
+  report.py          plain report; rich_report.py and tui.py for humans
+  snapshot.py        deterministic snapshot.json
+data/                Epoch fixture, pinned price catalogue, price overrides, attribution
+examples/            synthetic private eval
+site/                static page that renders snapshot.json
+tests/               mirrors src/, plus an adapter contract suite
+docs/                PRD (spec) and AGENT-LOG (decisions and AI mistakes caught)
+mise.toml            every task; mise run verify is the gate CI runs
+```
 
 ## Licence
 

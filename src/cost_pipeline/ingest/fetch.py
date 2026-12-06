@@ -1,26 +1,35 @@
 """Build the committed Epoch fixture from Epoch's Inspect logs. Network; maintainers only.
 
-Each `.eval` log is a zip. Only `header.json` and `summaries.json` are read, through HTTP
-range requests, so a multi-gigabyte log costs about a megabyte. Members are zstd (method 93)
-or deflate (method 8) depending on the Inspect version; the stdlib reads both.
+Each `.eval` log is a zip. Only its tail, its central directory, `header.json` and
+`summaries.json` are fetched, through async HTTP range requests (`httpx2`, the `fetch`
+dependency group), so a multi-gigabyte log costs about a megabyte. The bytes land in memory
+and the stdlib `zipfile` parses them there. Members are zstd (method 93) or deflate
+(method 8) depending on the Inspect version; the stdlib reads both.
 
 Licensing boundary (docs/PRD.md §3): the fixture is built from an allowlist. Prompts,
 transcripts, patches, test output, score explanations and metadata never leave this module.
 
-    uv run python -m cost_pipeline.ingest.fetch [--out data/epoch]
+    uv run --group fetch python -m cost_pipeline.ingest.fetch [--out data/epoch] [--concurrency 4]
 """
 
 import argparse
+import asyncio
 import csv
 import datetime
+import email.utils
 import hashlib
 import io
 import json
-import urllib.request
+import random
+import re
+import struct
 import zipfile
-from collections.abc import Iterable, Mapping
+from collections.abc import Awaitable, Callable, Iterable, Mapping
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+
+import httpx2
 
 from cost_pipeline.ingest.epoch import SCENARIO, USAGE_FIELDS, EpochRow
 
@@ -45,7 +54,7 @@ RUN_IDS = (
 
 
 class FetchError(Exception):
-    """A log that does not have the shape the fixture relies on."""
+    """A log that does not have the shape the fixture relies on, or a request that failed."""
 
 
 def _row(sample: Mapping[str, Any], config: Mapping[str, str]) -> dict[str, Any]:
@@ -110,13 +119,76 @@ def to_jsonl(rows: Iterable[Mapping[str, Any]]) -> str:
     return "".join(json.dumps(row, sort_keys=True, separators=(",", ":")) + "\n" for row in rows)
 
 
-class RangeFile(io.RawIOBase):
-    """A read-only, seekable view of a remote file, served by HTTP range requests."""
+# Network layer. Everything above this line is offline and unchanged.
 
-    def __init__(self, url: str) -> None:
-        self.url, self.pos, self.fetched = url, 0, 0
-        with urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=30) as r:
-            self.size = int(r.headers["Content-Length"])
+# Zip record sizes: end of central directory, zip64 locator and record, local file header.
+EOCD, ZIP64_LOCATOR, ZIP64_EOCD, LOCAL_HEADER = 22, 20, 56, 30
+# The last bytes of a log hold all three end records and the longest allowed archive comment.
+TAIL_BYTES = zipfile.ZIP_MAX_COMMENT + EOCD + ZIP64_LOCATOR + ZIP64_EOCD
+MEMBERS = ("header.json", "summaries.json")
+CONTENT_RANGE = re.compile(r"bytes (\d+)-(\d+)/(\d+)")
+RETRY_ERRORS = (httpx2.TimeoutException, httpx2.NetworkError, httpx2.RemoteProtocolError)
+TIMEOUT = httpx2.Timeout(60.0, connect=10.0)
+
+
+@dataclass(frozen=True)
+class RetryPolicy:
+    """Exponential backoff with full jitter. Jitter only shapes the waits, never the output."""
+
+    max_attempts: int = 5
+    base_delay: float = 0.5
+    max_delay: float = 30.0
+
+    def backoff(self, failures: int, rng: random.Random) -> float:
+        return rng.uniform(0, min(self.max_delay, self.base_delay * 2 ** (failures - 1)))
+
+
+def retry_after(value: str | None) -> float | None:
+    """Seconds from a `Retry-After` header: a delay in seconds or an HTTP date."""
+    if not value:
+        return None
+    if value.strip().isdigit():
+        return float(value)
+    try:
+        when = email.utils.parsedate_to_datetime(value)
+    except TypeError, ValueError:
+        return None
+    return max(0.0, (when - datetime.datetime.now(datetime.UTC)).total_seconds())
+
+
+class Missing(Exception):
+    """`zipfile` asked for bytes that have not been fetched yet."""
+
+    def __init__(self, start: int, stop: int) -> None:
+        super().__init__(start, stop)
+        self.start, self.stop = start, stop
+
+
+class SparseFile(io.RawIOBase):
+    """A seekable in-memory view of a remote file, holding only the spans fetched so far."""
+
+    def __init__(self, size: int) -> None:
+        self.size, self.pos = size, 0
+        self.spans: list[tuple[int, bytes]] = []
+
+    def add(self, start: int, data: bytes) -> None:
+        merged: list[tuple[int, bytes]] = []
+        for s, d in sorted([*self.spans, (start, data)]):
+            if merged and s <= merged[-1][0] + len(merged[-1][1]):
+                m, md = merged[-1]
+                merged[-1] = (m, md + d[m + len(md) - s :])
+            else:
+                merged.append((s, d))
+        self.spans = merged
+
+    def gap(self, start: int, stop: int) -> tuple[int, int]:
+        """The first span of [start, stop) not held yet."""
+        for s, d in self.spans:
+            if s <= start < s + len(d):
+                start = s + len(d)
+            elif start < s < stop:
+                return start, s
+        return start, stop
 
     def readable(self) -> bool:
         return True
@@ -133,52 +205,173 @@ class RangeFile(io.RawIOBase):
         return self.pos
 
     def readinto(self, buffer: Any) -> int:
-        wanted = min(len(buffer), self.size - self.pos)
-        if wanted <= 0:
+        stop = min(self.pos + len(buffer), self.size)
+        if stop <= self.pos:
             return 0
-        span = f"bytes={self.pos}-{self.pos + wanted - 1}"
-        request = urllib.request.Request(self.url, headers={"Range": span})
-        with urllib.request.urlopen(request, timeout=120) as r:
-            data = r.read()
-        buffer[: len(data)] = data
-        self.pos += len(data)
+        for s, d in self.spans:
+            if s <= self.pos and stop <= s + len(d):
+                chunk = d[self.pos - s : stop - s]
+                buffer[: len(chunk)] = chunk
+                self.pos = stop
+                return len(chunk)
+        raise Missing(*self.gap(self.pos, stop))
+
+
+class Fetcher:
+    """Range GETs over one client: a concurrency cap, and retries with backoff and jitter."""
+
+    def __init__(
+        self,
+        client: httpx2.AsyncClient,
+        *,
+        concurrency: int,
+        policy: RetryPolicy = RetryPolicy(),
+        sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
+        rng: random.Random | None = None,
+    ) -> None:
+        self.client, self.policy, self.sleep = client, policy, sleep
+        self.limit = asyncio.Semaphore(concurrency)
+        self.rng = rng or random.Random(0)
+
+    async def get(self, url: str, label: str, span: str | None = None) -> httpx2.Response:
+        """One GET, retried on connection errors, timeouts, 429 and 5xx; other errors fail fast."""
+        headers = {"Range": span} if span else {}
+        cause: Exception | None = None
+        for attempt in range(1, self.policy.max_attempts + 1):
+            wait = None
+            try:
+                async with self.limit, self.client.stream("GET", url, headers=headers) as r:
+                    if r.is_success:
+                        if span and r.status_code != 206:
+                            raise FetchError(f"{label}: {url} ignored the range ({r.status_code})")
+                        await r.aread()
+                        return r
+                    if r.status_code != 429 and r.status_code < 500:
+                        raise FetchError(f"{label}: HTTP {r.status_code} for {url}")
+                    cause = FetchError(f"{label}: HTTP {r.status_code} for {url}")
+                    wait = retry_after(r.headers.get("Retry-After"))
+            except RETRY_ERRORS as error:
+                cause = error
+            if attempt == self.policy.max_attempts:
+                break
+            delay = self.policy.backoff(attempt, self.rng) if wait is None else wait
+            await self.sleep(min(delay, self.policy.max_delay))
+        raise FetchError(
+            f"{label}: {url} failed after {self.policy.max_attempts} attempts: {cause!r}"
+        ) from cause
+
+    async def range(self, url: str, label: str, span: str) -> tuple[int, int, bytes]:
+        """A ranged body: (start, total size, bytes), checked against `Content-Range`."""
+        r = await self.get(url, label, f"bytes={span}")
+        found = CONTENT_RANGE.fullmatch(r.headers.get("Content-Range", ""))
+        if not found:
+            raise FetchError(f"{label}: {url} sent no usable Content-Range")
+        start, last, total = map(int, found.groups())
+        if len(r.content) != last - start + 1:
+            raise FetchError(f"{label}: {url} sent {len(r.content)} bytes for {span}")
+        return start, total, r.content
+
+
+class RemoteLog:
+    """One `.eval` log: its tail, central directory and needed members, held in memory."""
+
+    def __init__(self, fetcher: Fetcher, url: str, run_id: str) -> None:
+        self.fetcher, self.url, self.run_id = fetcher, url, run_id
+        self.fetched = 0
+        self.file = SparseFile(0)
+
+    async def _load(self, start: int, stop: int) -> None:
+        got, _, data = await self.fetcher.range(self.url, self.run_id, f"{start}-{stop - 1}")
+        if got != start:
+            raise FetchError(f"{self.run_id}: {self.url} answered {start} from {got}")
+        self.file.add(start, data)
         self.fetched += len(data)
-        return len(data)
+
+    async def open(self) -> zipfile.ZipFile:
+        """Fetch the tail, then whatever `zipfile` asks for to read the central directory."""
+        start, total, data = await self.fetcher.range(self.url, self.run_id, f"-{TAIL_BYTES}")
+        self.file = SparseFile(total)
+        self.file.add(start, data)
+        self.fetched += len(data)
+        for _ in range(4):
+            try:
+                log = zipfile.ZipFile(self.file)
+            except Missing as gap:
+                await self._load(gap.start, gap.stop)
+            else:
+                async with asyncio.TaskGroup() as group:
+                    for name in MEMBERS:
+                        group.create_task(self._member(log.getinfo(name)))
+                return log
+        raise FetchError(f"{self.run_id}: {self.url} central directory not found")
+
+    async def _member(self, info: zipfile.ZipInfo) -> None:
+        """The member's local header, then its name, extra field and compressed data."""
+        head = info.header_offset
+        await self._load(head, head + LOCAL_HEADER)
+        self.file.seek(head + 26)
+        name_len, extra_len = struct.unpack("<HH", self.file.read(4))
+        body = head + LOCAL_HEADER
+        await self._load(body, body + name_len + extra_len + info.compress_size)
 
 
-def _inventory() -> tuple[str, dict[str, str]]:
+async def _inventory(fetcher: Fetcher) -> tuple[str, dict[str, str]]:
     """The run inventory CSV's sha256 and its `id` → `Logs` column."""
-    with urllib.request.urlopen(CSV_URL, timeout=60) as r:
-        archive = r.read()
+    archive = (await fetcher.get(CSV_URL, "inventory")).content
     with zipfile.ZipFile(io.BytesIO(archive)) as z:
         raw = z.read(CSV_MEMBER)
     rows = csv.DictReader(io.StringIO(raw.decode("utf-8")))
     return hashlib.sha256(raw).hexdigest(), {row["id"]: row["Logs"] for row in rows}
 
 
-def _fetch_run(run_id: str) -> tuple[tuple[list[dict[str, Any]], str], dict[str, Any]]:
-    remote = RangeFile(LOG_URL.format(run_id))
-    with zipfile.ZipFile(io.BufferedReader(remote, buffer_size=1 << 20)) as log:
-        methods = sorted(
-            {log.getinfo(name).compress_type for name in ("header.json", "summaries.json")}
-        )
+async def _fetch_run(
+    fetcher: Fetcher, run_id: str
+) -> tuple[tuple[list[dict[str, Any]], str], dict[str, Any]]:
+    remote = RemoteLog(fetcher, LOG_URL.format(run_id), run_id)
+    with await remote.open() as log:
+        methods = sorted({log.getinfo(name).compress_type for name in MEMBERS})
         run = extract_run(log, run_id)
-    return run, {"log_bytes": remote.size, "fetched_bytes": remote.fetched, "zip_methods": methods}
+    source = {"log_bytes": remote.file.size, "fetched_bytes": remote.fetched}
+    return run, source | {"zip_methods": methods}
+
+
+async def fetch_all(
+    run_ids: Iterable[str] = RUN_IDS,
+    *,
+    concurrency: int = 4,
+    transport: httpx2.AsyncBaseTransport | None = None,
+    policy: RetryPolicy = RetryPolicy(),
+    sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
+) -> tuple[str, list[tuple[list[dict[str, Any]], str]], dict[str, dict[str, Any]]]:
+    """The inventory hash, each run's rows in `run_ids` order, and each run's source record."""
+    limits = httpx2.Limits(max_connections=concurrency, max_keepalive_connections=concurrency)
+    async with httpx2.AsyncClient(timeout=TIMEOUT, limits=limits, transport=transport) as client:
+        fetcher = Fetcher(client, concurrency=concurrency, policy=policy, sleep=sleep)
+        csv_sha256, logs = await _inventory(fetcher)
+        run_ids = list(run_ids)
+        for run_id in run_ids:
+            if run_id not in logs:
+                raise FetchError(f"{run_id} is not in Epoch's {CSV_MEMBER}")
+        async with asyncio.TaskGroup() as group:
+            tasks = [group.create_task(_fetch_run(fetcher, run_id)) for run_id in run_ids]
+    runs, sources = [], {}
+    for run_id, task in zip(run_ids, tasks, strict=True):
+        run, source = task.result()
+        runs.append(run)
+        sources[run_id] = {"csv_logs_url": logs[run_id], **source}
+    return csv_sha256, runs, sources
 
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", type=Path, default=Path("data/epoch"))
+    parser.add_argument("--concurrency", type=int, default=4, help="concurrent range requests")
     args = parser.parse_args(argv)
+    if args.concurrency < 1:
+        parser.error("--concurrency must be at least 1")
 
-    csv_sha256, logs = _inventory()
-    runs, sources = [], {}
-    for run_id in RUN_IDS:
-        if run_id not in logs:
-            raise FetchError(f"{run_id} is not in Epoch's {CSV_MEMBER}")
-        run, source = _fetch_run(run_id)
-        runs.append(run)
-        sources[run_id] = {"csv_logs_url": logs[run_id], **source}
+    csv_sha256, runs, sources = asyncio.run(fetch_all(concurrency=args.concurrency))
+    for run_id, source in sources.items():
         print(run_id, source)
 
     args.out.mkdir(parents=True, exist_ok=True)

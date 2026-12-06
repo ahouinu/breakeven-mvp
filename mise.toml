@@ -39,3 +39,12 @@ run = "uv run python -m cost_pipeline.ingest.fetch"
 [tasks.pipeline]
 description = "Run the pipeline (pass args after --)"
 run = "uv run cost-pipeline run"
+
+[tasks.site]
+description = "Build the static page's data into site/, then print how to preview it"
+run = [
+  "uv run cost-pipeline run --out out",
+  "cp out/snapshot.json site/snapshot.json",
+  "cp data/ATTRIBUTION.md site/ATTRIBUTION.md",
+  "echo 'Preview: python -m http.server -d site 8000, then open http://localhost:8000'",
+]

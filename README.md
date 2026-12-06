@@ -1,29 +1,67 @@
 # breakeven-mvp
 
-Joins task-level eval results with first-party list prices to answer one question: **is the dearer model configuration worth it?**
+breakeven-mvp joins task-level eval results with public list prices. It answers one question: **is the dearer model configuration worth it?**
 
 The spec is [docs/PRD.md](docs/PRD.md).
 
+## Why a separate pipeline
+
+Evals answer "how good is it?" This pipeline answers "is the extra quality worth the extra money?" It sits downstream of your existing eval pipeline. Give it task-level results with token counts. It prices them, compares every pair of configurations and computes the break-even.
+
+Keeping it outside the eval harness makes it:
+
+- **Cheap.** It reads existing results and needs no model calls or GPUs. After a price change or a new negotiated rate, you rerun this step, not the eval.
+- **Fast.** The full public sample (8 configs, 484 tasks, 10,000 bootstrap resamples per pair) runs in about 10 seconds on a laptop.
+- **Deterministic.** It uses `Decimal` money, a seeded bootstrap and stable sorts. The same inputs produce a byte-identical `snapshot.json`.
+- **Independent of the harness.** Any eval that emits one row per task and trial, with a score and token counts, plugs in through an adapter. You can change prices, overrides and the hourly-rate assumption without touching the eval.
+
+## Use cases
+
+The CLI runs unattended:
+
+- **Locally.** Use `breakeven-mvp run` after an eval. Use `breakeven-mvp browse` to pick a baseline and read the pairs.
+- **By an agent.** `--format plain` produces a stable text report. `snapshot.json` holds every number in structured form.
+- **In a Unix pipe.** The report goes to stdout and status lines go to stderr. That supports pipes such as `breakeven-mvp run --format plain | grep trade_off`.
+- **In a nightly batch job.** Run it after the nightly eval batch, for example in GitHub Actions, then commit or publish `snapshot.json`. Diff it against yesterday's to spot a new verdict when a model, price or effort level changes.
+
+## How it works
+
+```mermaid
+flowchart LR
+    epoch["Epoch AI logs<br/>(mise run fetch)"] --> fixture["data/epoch fixture"]
+    fixture --> ingest
+    private["Private eval<br/>JSONL / CSV"] --> ingest
+    ingest["Ingest<br/>adapters + normaliser"] -->|EvalRecord| validate["Validate<br/>quarantine bad rows"]
+    validate --> price["Price<br/>genai-prices + overrides"]
+    price --> aggregate["Aggregate<br/>per config"]
+    aggregate --> compare["Compare<br/>paired bootstrap, verdicts"]
+    compare --> report["CLI report<br/>plain / rich / TUI"]
+    compare --> snapshot["snapshot.json"]
+    snapshot --> page["Static page"]
+```
+
+Adapters only translate source rows into `EvalRecord`, the single data contract. Validation, pricing and statistics run after that. Adding a new eval source needs only a new adapter.
+
 ## What it measures
 
-Every pair of configurations is compared on the intersection of tasks both ran (a paired comparison), using a paired bootstrap 95% confidence interval for the pass-rate difference.
+The pipeline compares every pair of configurations on the intersection of tasks both ran (a paired comparison). It uses a paired bootstrap 95% confidence interval (CI) for the pass-rate difference.
 
-For each candidate compared against a baseline, the pipeline reports:
+For each candidate against a baseline, it reports:
 
-- **Cost per extra success**: extra cost per task divided by extra pass rate — what you pay for each additional solved task, independent of labour rates.
-- **Break-even time**: cost per extra success divided by one assumed hourly rate — the staff time each extra success must save to pay for itself. The rate is engineering time at $100/h by default, an assumption rather than a valuation; `--hourly-rate` on `run` and `browse` replaces it, and each output states the rate it used once.
+- **Cost per extra success**: extra cost per task divided by extra pass rate. This is what you pay for each additional solved task, independent of labour rates.
+- **Break-even time**: cost per extra success divided by one assumed hourly rate. This is the staff time each extra success must save to pay for itself. The default is $100/h of engineering time, an assumption rather than a valuation. `--hourly-rate` on `run` and `browse` replaces it. Each output states the rate used once.
 - **Verdict**, checked in order:
-  - **Dominates**: cheaper or the same cost, with a reliable gain in pass rate (CI above zero).
-  - **Dominated**: the same cost or dearer, with no reliable gain in pass rate (CI lower bound at or below zero, including noise-level gains).
-  - **Trade-off**: dearer with a reliable gain, or cheaper with a reliable drop — weigh it with cost per extra success and break-even time.
+  - **Dominates**: cheaper or the same cost, with a reliable pass-rate gain (CI above zero).
+  - **Dominated**: the same cost or dearer, with no reliable pass-rate gain (CI lower bound at or below zero, including noise-level gains).
+  - **Trade-off**: dearer with a reliable gain, or cheaper with a reliable drop. Weigh it with cost per extra success and break-even time.
   - **Inconclusive**: cheaper, but the pass-rate CI crosses zero.
 
 ## Data and pricing
 
-- **Public sample**: 8 configurations from Epoch AI's SWE-bench Verified runs, reduced at fetch time to numeric telemetry only (task IDs, scores, token counts, and config labels) — never raw logs, prompts, or transcripts. Epoch AI data is CC BY 4.0 and SWE-bench task IDs are MIT; see [data/ATTRIBUTION.md](data/ATTRIBUTION.md).
-- **List prices**: first-party list prices from [pydantic/genai-prices](https://github.com/pydantic/genai-prices) (MIT), pinned at commit `196a8bf8`. For Qwen 3.7 Max we use OpenRouter's reseller list price, set as an override.
-- **Synthetic private eval**: `examples/private_eval.jsonl` is made-up data for three pseudo models (`synthetic-model-a`, `-b`, `-c`) behind a fictional `synthetic-gateway`, each with a made-up price, showing how an enterprise brings its own evals and rates. See [examples/README.md](examples/README.md).
-- **Price overrides**: `data/price_overrides.yaml` holds negotiated or reseller prices (here, the synthetic ones and Qwen 3.7 Max), deliberate unpriced decisions, an optional enterprise discount on catalogue prices, and an optional in-region premium.
+- **Public sample**: 8 configurations from Epoch AI's SWE-bench Verified runs. Fetch reduces them to numeric telemetry only (task IDs, scores, token counts and config labels), with no raw logs, prompts or transcripts. Epoch AI data is CC BY 4.0 and SWE-bench task IDs are MIT. See [data/ATTRIBUTION.md](data/ATTRIBUTION.md).
+- **List prices**: first-party list prices from [pydantic/genai-prices](https://github.com/pydantic/genai-prices) (MIT), pinned at commit `196a8bf8`. Qwen 3.7 Max uses OpenRouter's reseller list price, set as an override.
+- **Synthetic private eval**: `examples/private_eval.jsonl` holds made-up data for three pseudo models (`synthetic-model-a`, `-b`, `-c`) behind a fictional `synthetic-gateway`, each with a made-up price. It shows how an enterprise brings its own evals and rates. See [examples/README.md](examples/README.md).
+- **Price overrides**: `data/price_overrides.yaml` holds negotiated or reseller prices (here, the synthetic models and Qwen 3.7 Max), deliberate unpriced decisions, an optional enterprise discount on catalogue prices and an optional in-region premium.
 
 ## Run
 
@@ -35,7 +73,7 @@ mise run install
 mise run verify
 ```
 
-Without mise, with [uv](https://docs.astral.sh/uv/) and Python 3.14:
+Without mise, use [uv](https://docs.astral.sh/uv/) and Python 3.14:
 
 ```bash
 uv sync
@@ -49,9 +87,9 @@ Run the pipeline:
 mise run pipeline -- --input <evals.jsonl|csv> --overrides <yaml> --out <dir> --seed <int>
 ```
 
-With no arguments, it runs the committed Epoch fixture plus the synthetic private eval.
+With no arguments, it runs the committed Epoch fixture and the synthetic private eval.
 
-`--format` picks the report style. `auto`, the default, gives Rich tables on a terminal and plain text when stdout is piped or `NO_COLOR`, `TERM=dumb` or `CI` is set. `plain` is the stable format for agents and scripts; `rich` forces tables. Status lines go to stderr.
+`--format` picks the report style. `auto` (the default) prints Rich tables on a terminal, and plain text when stdout is piped or `NO_COLOR`, `TERM=dumb` or the `CI` environment variable is set. `plain` gives a stable format for agents and scripts. `rich` forces tables. Status lines go to stderr.
 
 ```bash
 mise run pipeline | cat                 # plain text
@@ -59,26 +97,45 @@ mise run pipeline -- --format rich      # Rich tables
 mise run pipeline -- --hourly-rate 80   # another assumed rate for break-even time
 ```
 
-`breakeven-mvp browse` (same input options) opens a small terminal UI: select a config row to make it the baseline and see its pairs; `q` quits.
+`breakeven-mvp browse` takes the same input options and opens a terminal UI. Select a config row to make it the baseline and see its pairs. Press `q` to quit.
 
 ## Outputs
 
-- **CLI report**: per-config pass rate and cost metrics, pair verdicts against a chosen baseline, quarantine counts and reasons, unpriced configs, applied overrides, and pricing caveats.
-- **`snapshot.json`**: precomputed metrics and verdicts for every configuration and ordered pair. Deterministic (`Decimal` money, stable sorts, seeded bootstrap, no wall-clock time): two runs on the same inputs produce byte-identical output.
-- **GitHub Pages**: a static page that renders `snapshot.json` directly (Pareto scatter of cost per task against pass rate with CI whiskers, summary table, verdict callout, and attribution).
+- **CLI report**: per-config pass rate and cost metrics, pair verdicts against a chosen baseline, quarantine counts and reasons, unpriced configs, applied overrides and pricing caveats.
+- **`snapshot.json`**: precomputed metrics and verdicts for every configuration and ordered pair. Outputs are deterministic (`Decimal` money, stable sorts, seeded bootstrap, no wall-clock time). Two runs on the same inputs produce byte-identical output.
+- **GitHub Pages**: a static page that renders `snapshot.json` directly. It shows a Pareto scatter of cost per task against pass rate with CI whiskers, a summary table, a verdict callout and attribution.
 
-The page is not published yet. Build and preview it locally with `mise run site`; CI deploys it to GitHub Pages only when the workflow is run by hand on `main`.
+The page is not published yet. Build and preview it locally with `mise run site`. GitHub Actions deploys it to GitHub Pages only when you run the workflow by hand on `main`.
 
 ## Limitations
 
-- SWE-bench Verified tasks are not your production tasks; public data proves the method, while private evals make it relevant.
-- Scores come from Epoch AI's Inspect harness rather than vendor-reported numbers; reasoning effort is part of the config, and task and harness versions drift across runs.
-- Prices are one pinned snapshot of first-party list prices at the base tier and off-peak rate, and runs routed through Epoch's proxy are priced at those first-party rates. For Qwen 3.7 Max we use OpenRouter's reseller list price.
-- The newest anonymously readable Epoch runs are from mid-2026; newer frontier runs are not publicly accessible.
-- Epoch's CC BY grant does not name the log files; the fixture relies on Epoch publishing the log URLs in its CC BY data and keeps numeric telemetry only. If Epoch objects, `data/` is removed and the public view falls back to Epoch's published pass rates.
-- Verdicts cover marginal variable cost only; fixed infrastructure, hosting, maintenance, and silent failures are not modelled.
+- SWE-bench Verified tasks are not your production tasks. Public data proves the method, while private evals make it relevant.
+- Scores come from Epoch AI's Inspect harness, not vendor-reported numbers. Reasoning effort is part of the config. Task and harness versions drift across runs.
+- Prices come from one pinned snapshot of first-party list prices at the base tier and off-peak rate. The pipeline prices runs routed through Epoch's proxy at those first-party rates.
+- The newest anonymously readable Epoch runs are from mid-2026. Newer frontier runs are not publicly accessible.
+- Epoch's CC BY grant does not name the log files. The fixture relies on Epoch publishing the log URLs in its CC BY data and keeps numeric telemetry only. If Epoch objects, we remove `data/` and the public view falls back to Epoch's published pass rates.
+- Verdicts cover marginal variable cost only. They do not model fixed infrastructure, hosting, maintenance or silent failures.
 
 Full list: [docs/PRD.md](docs/PRD.md#12-assumptions-and-limitations).
+
+## Repository layout
+
+```text
+src/breakeven_mvp/
+  contract.py        EvalRecord, the single data contract
+  ingest/            Epoch fetch and adapter, private adapter, per-provider token normaliser
+  pricing/           genai-prices catalogue, model mapping, overrides, price resolution
+  analysis/          validate, aggregate, compare (paired bootstrap and verdicts)
+  cli.py             Typer CLI: run, browse, fetch, version
+  report.py          plain report; rich_report.py (Rich tables) and tui.py (TUI)
+  snapshot.py        writes deterministic snapshot.json
+data/                Epoch fixture, pinned price catalogue, price overrides, attribution
+examples/            synthetic private eval
+site/                static page rendering snapshot.json
+tests/               mirrors src/, plus an adapter contract suite
+docs/                PRD (spec) and AGENT-LOG (decisions and caught AI mistakes)
+mise.toml            all tasks; mise run verify is the gate GitHub Actions runs
+```
 
 ## Licence
 

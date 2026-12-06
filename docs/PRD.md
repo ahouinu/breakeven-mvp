@@ -4,7 +4,7 @@ Status: **sealed 2026-12-06**. Anything not listed here is out of scope. Changes
 
 ## 1. Summary
 
-A reusable pipeline for task-level eval data, public or private, with any mix of models. It joins eval results with first-party list prices and answers one question: **is the dearer configuration worth it?**
+A reusable pipeline for task-level eval data, public or private, with any mix of models. It joins eval results with public list prices and answers one question: **is the dearer configuration worth it?**
 
 - Epoch AI SWE-bench Verified is the public sample that proves the method.
 - A synthetic private eval, with pseudo model names and made-up prices, shows the enterprise path end to end.

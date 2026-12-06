@@ -1,7 +1,7 @@
 [project]
 name = "breakeven-mvp"
 version = "0.1.0"
-description = "Joins task-level eval results with first-party list prices: is the dearer configuration worth it?"
+description = "Joins task-level eval results with public list prices: is the dearer configuration worth it?"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

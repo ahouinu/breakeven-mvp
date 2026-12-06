@@ -1,6 +1,6 @@
 # breakeven-mvp
 
-Joins task-level eval results with first-party list prices to answer one question: **is the dearer model configuration worth it?**
+Joins task-level eval results with public list prices to answer one question: **is the dearer model configuration worth it?**
 
 The spec is [docs/PRD.md](docs/PRD.md).
 

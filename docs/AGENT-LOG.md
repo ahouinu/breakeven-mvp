@@ -4,6 +4,69 @@ Decisions, dead ends and caught AI mistakes, newest first. Work tracking lives e
 
 ## 2026-12-06
 
+### Recorded: how the day ran
+
+One steering session held the plan, reviewed every branch and merged only on the owner's word. Each build block ran in its own session and git worktree, briefed with the files, the rules and what done looks like, and reported back for review. Public wording went through a second model, Neon (Antigravity's `agy` CLI), for a plain-English pass; its diffs were checked so no fact changed. The internal tracker stayed out of the repo; this file is the public trail.
+
+### Dead end: Pages deploy through GitHub Actions
+
+The `pages` job built and uploaded the site, then GitHub failed the deployment twice with only "Deployment failed, try again later". The API gave no more than `deployment_failed`, and the Pages settings were correct. The likely cause is the repository's SHA-256 object format: the deploy sends the 64-character commit id as its build version. Not confirmed.
+
+- **Chosen:** Pages in branch mode, from an orphan `gh-pages` branch that holds only the built site (`index.html`, `snapshot.json`, `ATTRIBUTION.md`, `.nojekyll`). It built first time, so Pages itself works with SHA-256; only the Actions deploy route fails.
+- **Cost:** updating the page is a manual rebuild and push. Acceptable, since the project is timeboxed and not expected to change.
+
+### Caught: pre-commit cannot delete a branch in a SHA-256 repository
+
+`git push origin --delete` ran the pre-push hook, and pre-commit failed on `git diff <sha>..0000…`: it builds the null id at SHA-256 length, which git then rejects as a revision range. Merged remote branches were deleted through the GitHub API instead. Pushes of new commits are unaffected.
+
+### Decision: main is protected; Pages publishes only on purpose
+
+- The Pages job was first limited to manual runs on `main`, so merging the initial PR could not publish a page that was still being redesigned.
+- The owner added a `protect-main` ruleset. A required `verify` check (tied to GitHub Actions) was added so a PR cannot merge before the gate passes. Its "Restrict updates" rule had an empty bypass list, which blocked every PR merge, including the owner's; it was removed. The rest stands: PR required, linear history, no force-push or deletion. Merges are squash merges from then on.
+
+### Caught: CI colour split words that the tests looked for
+
+The first CI run on the public repo failed although every local run passed. GitHub Actions sets variables that make Typer and Rich emit styled output, so ANSI codes split `--concurrency` in the help text, and an 80-column default cut the verdict column from a Rich table. The tests now strip ANSI codes and pin `COLUMNS` for the Rich case, and pass with and without `GITHUB_ACTIONS` and `FORCE_COLOR`. The narrow Rich table remains a known limitation.
+
+### Decision: SHA-256 history, delivered as a pull request
+
+The new GitHub repository uses SHA-256 objects, and the local history was SHA-1, so the first fetch failed with mismatched algorithms. The history was converted with `git fast-export | git fast-import` into a SHA-256 repository: same commits, messages, dates and tree content (the archive diff was empty), and it still starts at the first commit of the day. The remote already had an initial LICENSE commit, so the work was merged onto it on a branch and delivered as a pull request rather than force-pushed over `main`. The package was renamed `breakeven_mvp` to match the repository.
+
+### Caught: a CLI flag swallowed by the prompt
+
+The first Neon run passed `-p "<prompt>"` with a space, and the CLI read the following `--mode` flag as part of the prompt, so the run ignored its instructions. The fix is the `-p="<prompt>"` form.
+
+### Decision: the README explains why this sits outside the eval
+
+The README now leads with why the pipeline is separate: evals measure quality, and this prices results that already exist, so it stays cheap (no model calls), fast (about 10 seconds for the public sample), deterministic, and independent of the harness. Its use cases are the ways it runs: locally, by an agent, in a Unix pipe and in a nightly batch job. "CI" in the README now means confidence interval only, defined on first use; continuous integration is named as GitHub Actions or a nightly batch job.
+
+### Decision: plainer page, short names, stepped Pareto front
+
+A second pass on the page, aimed at saying less and showing the front clearly:
+
+- Neutral greys on white, with a matching dark mode through `light-dark()`. One blue accent marks the Pareto front only; the selected pair is ringed in ink (dashed for the baseline). The oxford-blue band and magenta are gone.
+- The headline is the verdict alone ("Reliably better, at a higher cost."); the pickers above it name the pair. Four figures with short labels. The hourly rate appears once, in the break-even label.
+- Short names come from a lookup keyed by model id in the page, with effort appended when it is not the default or when one model has several efforts in a scenario. Unknown ids fall back to the id without its date suffix. A `short` field in the snapshot was not needed: the names are display only.
+- The front is a step line (with a budget between two front points, the cheaper one is the best you can buy), and the region it dominates is shaded. Front points are solid, dominated points hollow, whiskers faint. Cost uses a log axis when the dearest config costs more than four times the cheapest.
+- Labels are placed greedily: the selected pair first, then the front, then the rest, trying spots around each point and avoiding other points, labels and the pair arrow. A label with no free spot shows on hover or keyboard focus. Points are focusable buttons with a full description.
+- Takeaways shrink to the front's members and a dominated count. The table drops the tasks, range and price columns; the range sits beside the pass rate and an override price is marked beside the cost.
+- A second pass fixed accessibility gaps. The chart was `role="img"`, which hides the focusable points inside it from screen readers; it is now a group. Table rows select through a real button, not a click on the row. The faint grey for hollow points rose to at least 3.2:1 against both the page and the shaded region.
+- Also in that pass: label halos take the shade colour inside the dominated region, axis labels and the pair arrow count as obstacles for labels, the legend explains the candidate and baseline rings, the pickers size to the selected name, and hovering a row highlights its point (and the reverse). A dash in the last two figures carries the snapshot's note as its tooltip.
+- The unpriced lane does not appear in the current data, so it was checked on a scratch copy of the snapshot with one config's price removed. All 68 ordered pairs in both scenarios resolve through the pickers.
+- The table's "dominated" verdict is the pipeline's paired verdict against the baseline, not the chart's point-estimate front, so a front point (Gemini 3.5 Flash high) can read "dominated" against DeepSeek V4 Pro max. Left as is: both are stated by their own source.
+
+### Decision: page redesign, SVG chart instead of Chart.js
+
+The page now follows a research mock-up: a dark hero band with the selected pair's verdict and three figures, baseline and candidate pickers, a hand-drawn SVG Pareto scatter, generated takeaways, and a configurations table. It stays display-only:
+
+- The pickers look up the matching entry in `pairs` and show its `display` strings. Every ordered pair in both scenarios resolves (54 of 54, checked in the browser).
+- The mock-up drew whiskers from a Wilson interval computed in JS. Instead each config now carries `ci_low`/`ci_high`, a seeded bootstrap over its tasks computed in Python (snapshot schema 3). These are unpaired and serve the plot only; comparisons still use the paired CI.
+- Pareto-front membership is a plain comparison of the plotted numbers: layout, not statistics.
+- One break-even figure at the snapshot's single assumed rate, stated once. The mock-up's $60/$100/$150 bands are gone.
+- Dropped: the mock-up's "in-region +10%" toggle. It would need cost maths in JS or precomputed variants in the snapshot, and the PRD lists neither.
+- Chart.js and `site/vendor/` are removed; the SVG replaces them. The mock-up's Red Hat fonts were not self-hosted; the page uses the system font stack, so it loads nothing from Google Fonts or any CDN.
+- A scenario switcher shows the synthetic private eval; SWE-bench Verified is the default.
+
 ### Decision: price Qwen 3.7 Max at a reseller list price, by explicit override
 
 Qwen 3.7 Max was the one unpriced Epoch config. At genai-prices `196a8bf8` there is no first-party (Alibaba) entry for it, only resellers: Novita, QuickSilver Pro, OpenRouter and Together.
@@ -164,30 +227,3 @@ The hope was to avoid the logs by using `swe_bench_verified.csv`. It has one row
 - One agent log instead of a separate AI log.
 
 Fixed choices recorded in the PRD: Python 3.14, genai-prices pinned at `196a8bf8`, Epoch `epoch` maps to `trial = epoch - 1`, MIT for code with `data/` under its own notice.
-
-### Decision: page redesign, SVG chart instead of Chart.js
-
-The page now follows a research mock-up: a dark hero band with the selected pair's verdict and three figures, baseline and candidate pickers, a hand-drawn SVG Pareto scatter, generated takeaways, and a configurations table. It stays display-only:
-
-- The pickers look up the matching entry in `pairs` and show its `display` strings. Every ordered pair in both scenarios resolves (54 of 54, checked in the browser).
-- The mock-up drew whiskers from a Wilson interval computed in JS. Instead each config now carries `ci_low`/`ci_high`, a seeded bootstrap over its tasks computed in Python (snapshot schema 3). These are unpaired and serve the plot only; comparisons still use the paired CI.
-- Pareto-front membership is a plain comparison of the plotted numbers: layout, not statistics.
-- One break-even figure at the snapshot's single assumed rate, stated once. The mock-up's $60/$100/$150 bands are gone.
-- Dropped: the mock-up's "in-region +10%" toggle. It would need cost maths in JS or precomputed variants in the snapshot, and the PRD lists neither.
-- Chart.js and `site/vendor/` are removed; the SVG replaces them. The mock-up's Red Hat fonts were not self-hosted; the page uses the system font stack, so it loads nothing from Google Fonts or any CDN.
-- A scenario switcher shows the synthetic private eval; SWE-bench Verified is the default.
-
-### Decision: plainer page, short names, stepped Pareto front
-
-A second pass on the page, aimed at saying less and showing the front clearly:
-
-- Neutral greys on white, with a matching dark mode through `light-dark()`. One blue accent marks the Pareto front only; the selected pair is ringed in ink (dashed for the baseline). The oxford-blue band and magenta are gone.
-- The headline is the verdict alone ("Reliably better, at a higher cost."); the pickers above it name the pair. Four figures with short labels. The hourly rate appears once, in the break-even label.
-- Short names come from a lookup keyed by model id in the page, with effort appended when it is not the default or when one model has several efforts in a scenario. Unknown ids fall back to the id without its date suffix. A `short` field in the snapshot was not needed: the names are display only.
-- The front is a step line (with a budget between two front points, the cheaper one is the best you can buy), and the region it dominates is shaded. Front points are solid, dominated points hollow, whiskers faint. Cost uses a log axis when the dearest config costs more than four times the cheapest.
-- Labels are placed greedily: the selected pair first, then the front, then the rest, trying spots around each point and avoiding other points, labels and the pair arrow. A label with no free spot shows on hover or keyboard focus. Points are focusable buttons with a full description.
-- Takeaways shrink to the front's members and a dominated count. The table drops the tasks, range and price columns; the range sits beside the pass rate and an override price is marked beside the cost.
-- A second pass fixed accessibility gaps. The chart was `role="img"`, which hides the focusable points inside it from screen readers; it is now a group. Table rows select through a real button, not a click on the row. The faint grey for hollow points rose to at least 3.2:1 against both the page and the shaded region.
-- Also in that pass: label halos take the shade colour inside the dominated region, axis labels and the pair arrow count as obstacles for labels, the legend explains the candidate and baseline rings, the pickers size to the selected name, and hovering a row highlights its point (and the reverse). A dash in the last two figures carries the snapshot's note as its tooltip.
-- The unpriced lane does not appear in the current data, so it was checked on a scratch copy of the snapshot with one config's price removed. All 68 ordered pairs in both scenarios resolve through the pickers.
-- The table's "dominated" verdict is the pipeline's paired verdict against the baseline, not the chart's point-estimate front, so a front point (Gemini 3.5 Flash high) can read "dominated" against DeepSeek V4 Pro max. Left as is: both are stated by their own source.

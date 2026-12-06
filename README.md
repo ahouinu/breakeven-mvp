@@ -9,6 +9,8 @@ breakeven-mvp joins task-level eval results with public list prices. It answers 
 
 View the live page at https://ahouinu.github.io/breakeven-mvp/.
 
+[![The snapshot page: verdict, figures and the Pareto chart for the synthetic private eval](docs/img/page.png)](https://ahouinu.github.io/breakeven-mvp/)
+
 The spec is [docs/PRD.md](docs/PRD.md).
 
 This is a time-limited project built for fun. No further changes are planned.
@@ -82,6 +84,8 @@ mise run install
 mise run verify
 ```
 
+Behind a corporate proxy, set your internal package index in `uv.toml` at the repository root; the file holds a commented placeholder.
+
 Without mise, use [uv](https://docs.astral.sh/uv/) and Python 3.14:
 
 ```bash
@@ -106,7 +110,11 @@ mise run pipeline -- --format rich      # Rich tables
 mise run pipeline -- --hourly-rate 80   # another assumed rate for break-even time
 ```
 
+![The CLI report with Rich tables](docs/img/cli.webp)
+
 `mise run browse` (fallback: `uv run breakeven-mvp browse`) takes the same input options after `--` and opens a terminal UI. Select a config row to make it the baseline and see its pairs. Press `q` to quit.
+
+![The browse terminal UI](docs/img/tui.svg)
 
 ## Outputs
 

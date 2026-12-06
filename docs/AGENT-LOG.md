@@ -4,6 +4,15 @@ Decisions, dead ends and caught AI mistakes, newest first. Work tracking lives e
 
 ## 2026-12-06
 
+### Decision: validate, aggregate and the CLI report
+
+- **Duplicates are checked again across inputs.** Each adapter only sees its own file, so validate runs `reject_duplicates` over the chained stream too. Every rejection and every unscored record lands in `quarantine.jsonl` in input order, with sorted keys and no timestamps. An unscored entry keeps its record, so its tokens can be priced as spend that bought no result.
+- **Task keys carry the scenario.** Outcomes are keyed `scenario/task_id`, so the Epoch configs and the private-eval configs never pair by accident. `compare_all` skips pairs with no shared tasks.
+- **Cost per success is cost per task divided by pass rate**, both means over tasks, so it stays consistent with the per-task statistics when trials repeat.
+- **Default baseline: per scenario, the cheapest priced config by cost per task.** The question is whether the dearer config is worth it, so each candidate is judged against the cheapest one. On the fixture that is DeepSeek V4 Pro; in the private eval it is the gateway at medium effort. `--baseline <label>` replaces the default for that label's scenario only.
+- **The mise task calls the `run` subcommand.** `mise run pipeline -- <args>` appends args to `uv run cost-pipeline run`, which keeps the typer app's `version` subcommand.
+- **Bootstrap cost.** 10,000 resamples over all 44 priced pairs make the default run take about 8 s. Tests pass a hidden `--resamples 200`; the product keeps 10,000.
+
 ### Decision: prices and comparison
 
 - **The standard rate is not the latest entry.** DeepSeek's catalogue list mixes dated price sets with time-of-day peak sets, so taking the last entry would have chosen the 2× peak rate. The loader keeps dated sets only, takes the latest in force at the pin and refuses unknown constraint kinds.

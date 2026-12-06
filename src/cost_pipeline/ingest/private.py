@@ -35,7 +35,7 @@ from cost_pipeline.contract import (
     RunConfig,
     reject_duplicates,
 )
-from cost_pipeline.normalise import NormaliseError, ReportedTokens, normalise
+from cost_pipeline.ingest.normalise import NormaliseError, ReportedTokens, normalise
 
 SOURCE = "private"
 LICENCE = "synthetic"

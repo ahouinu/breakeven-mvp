@@ -7,7 +7,7 @@ import pytest
 from pydantic import ValidationError
 
 from cost_pipeline.contract import RunConfig
-from cost_pipeline.overrides import ConfigMatch, Overrides, PriceOverride, load_overrides
+from cost_pipeline.pricing.overrides import ConfigMatch, Overrides, PriceOverride, load_overrides
 
 PRICES = {"input": "1.25", "cache_read": "0.25", "cache_write": "0", "output": "5"}
 

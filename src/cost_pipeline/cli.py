@@ -6,7 +6,7 @@ from typing import Annotated
 
 import typer
 
-from cost_pipeline.compare import DEFAULT_RESAMPLES
+from cost_pipeline.analysis.compare import DEFAULT_RESAMPLES
 
 app = typer.Typer(no_args_is_help=True, help=__doc__)
 
@@ -42,13 +42,13 @@ def run(
     ] = DEFAULT_RESAMPLES,
 ) -> None:
     """Run the pipeline: extract, validate, price, aggregate, compare, report."""
-    from cost_pipeline.aggregate import UnknownBaselineError, aggregate
-    from cost_pipeline.catalogue import DEFAULT_CATALOGUE, load_catalogue
-    from cost_pipeline.epoch import EpochAdapter
-    from cost_pipeline.overrides import load_overrides
-    from cost_pipeline.private import PrivateAdapter
+    from cost_pipeline.analysis.aggregate import UnknownBaselineError, aggregate
+    from cost_pipeline.analysis.validate import validate, write_quarantine
+    from cost_pipeline.ingest.epoch import EpochAdapter
+    from cost_pipeline.ingest.private import PrivateAdapter
+    from cost_pipeline.pricing.catalogue import DEFAULT_CATALOGUE, load_catalogue
+    from cost_pipeline.pricing.overrides import load_overrides
     from cost_pipeline.report import render
-    from cost_pipeline.validate import validate, write_quarantine
 
     items = chain(EpochAdapter().read(EPOCH_FIXTURE), PrivateAdapter().read(input))
     validated = validate(items)

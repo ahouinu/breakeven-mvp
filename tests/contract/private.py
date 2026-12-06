@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from cost_pipeline.private import PrivateAdapter
+from cost_pipeline.ingest.private import PrivateAdapter
 from tests.contract.harness import Case, Harness
 
 

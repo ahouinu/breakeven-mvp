@@ -2,7 +2,7 @@
 
 The fixture row (`EpochRow`) is also the fetch allowlist: a field not declared here cannot
 be written by the fetch or read by the adapter. Tokens are normalised here, at the edge,
-by the route that served the run (`cost_pipeline.normalise`).
+by the route that served the run (`cost_pipeline.ingest.normalise`).
 """
 
 from collections.abc import Iterator
@@ -20,7 +20,7 @@ from cost_pipeline.contract import (
     RunConfig,
     reject_duplicates,
 )
-from cost_pipeline.normalise import NormaliseError, ReportedTokens, normalise
+from cost_pipeline.ingest.normalise import NormaliseError, ReportedTokens, normalise
 
 SCENARIO = "swe_bench_verified"
 SOURCE = "epoch"

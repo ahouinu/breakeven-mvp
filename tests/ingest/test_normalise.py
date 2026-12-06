@@ -1,7 +1,7 @@
 import pytest
 
 from cost_pipeline.contract import RejectReason, Tokens
-from cost_pipeline.normalise import KNOWN_ROUTES, NormaliseError, ReportedTokens, normalise
+from cost_pipeline.ingest.normalise import KNOWN_ROUTES, NormaliseError, ReportedTokens, normalise
 
 R = ReportedTokens
 

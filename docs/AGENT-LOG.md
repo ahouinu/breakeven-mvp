@@ -4,6 +4,16 @@ Decisions, dead ends and caught AI mistakes, newest first. Work tracking lives e
 
 ## 2026-12-06
 
+### Decision: a clearly synthetic private eval
+
+The private eval used a real model name behind a fictional gateway, with one config at two efforts. A real name next to made-up scores and a made-up price could be read as a claim about that model.
+
+- Pseudo names only: `synthetic-model-a`, `-b`, `-c` behind `synthetic-gateway`, scenario `synthetic_internal_tickets`. No real model name appears in the private eval or its prices.
+- `provider` stays `anthropic`, a known route, because it selects the normaliser's token semantics. `examples/README.md` says so.
+- Four configs over 18 tickets, with repeated trials on three, chosen so the private pairs cover every verdict: two trade-offs and one dominated against the default baseline, and with c@medium as the baseline, a dominates and an inconclusive.
+- One made-up `price` per pseudo model, each stating all four token prices with a `synthetic:` source.
+- One unscored row and one token-identity failure stay, so the quarantine demo still works.
+
 ### Decision: one assumed hourly rate instead of three role bands
 
 Break-even time had been shown at three hourly rates, each tied to a role. Listing roles side by side with rates reads as a statement about what different people's time is worth, which the product does not set out to make. The figure only needs a scale to turn dollars into time.

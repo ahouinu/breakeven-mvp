@@ -22,8 +22,8 @@ For each candidate compared against a baseline, the pipeline reports:
 
 - **Public sample**: 8 configurations from Epoch AI's SWE-bench Verified runs, reduced at fetch time to numeric telemetry only (task IDs, scores, token counts, and config labels) — never raw logs, prompts, or transcripts. Epoch AI data is CC BY 4.0 and SWE-bench task IDs are MIT; see [data/ATTRIBUTION.md](data/ATTRIBUTION.md).
 - **List prices**: first-party list prices from [pydantic/genai-prices](https://github.com/pydantic/genai-prices) (MIT), pinned at commit `196a8bf8`. Resellers are never used automatically.
-- **Synthetic private eval**: `examples/private_eval.jsonl` pairs a small synthetic dataset with a fictional negotiated price, showing how an enterprise brings its own evals and rates.
-- **Price overrides**: `data/price_overrides.yaml` holds negotiated prices, deliberate unpriced decisions, an optional enterprise discount on catalogue prices, and an optional in-region premium.
+- **Synthetic private eval**: `examples/private_eval.jsonl` is made-up data for three pseudo models (`synthetic-model-a`, `-b`, `-c`) behind a fictional `synthetic-gateway`, each with a made-up price, showing how an enterprise brings its own evals and rates. See [examples/README.md](examples/README.md).
+- **Price overrides**: `data/price_overrides.yaml` holds negotiated prices (here, the synthetic ones), deliberate unpriced decisions, an optional enterprise discount on catalogue prices, and an optional in-region premium.
 
 ## Run
 

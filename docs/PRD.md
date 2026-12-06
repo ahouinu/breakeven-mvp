@@ -7,7 +7,7 @@ Status: **sealed 2026-12-06**. Anything not listed here is out of scope. Changes
 A reusable pipeline for task-level eval data, public or private, with any mix of models. It joins eval results with first-party list prices and answers one question: **is the dearer configuration worth it?**
 
 - Epoch AI SWE-bench Verified is the public sample that proves the method.
-- A synthetic private eval, with redacted model names and a negotiated price, shows the enterprise path end to end.
+- A synthetic private eval, with pseudo model names and made-up prices, shows the enterprise path end to end.
 
 The engineering focus is the data contract: one canonical, deterministic record type with thin adapters at the edge (§4).
 
@@ -84,7 +84,7 @@ Recorded across the fixture (a comparability caveat, not a blocker): all runs us
 
 ### Synthetic private eval
 
-`examples/private_eval.jsonl`: about 30 hand-written rows, labelled synthetic, for a fictional internal config (Sonnet 4.6 behind an internal gateway) with a negotiated price in `data/price_overrides.yaml`. It is both the generic adapter's contract-test fixture and the end-to-end enterprise demo. It is core scope, never cut.
+`examples/private_eval.jsonl`: 86 made-up rows, labelled synthetic (scenario `synthetic_internal_tickets`), for four fictional configs: pseudo models `synthetic-model-a`, `-b` and `-c` behind a fictional `synthetic-gateway`, with c at two efforts, over 18 tickets. Each pseudo model has a made-up `price` entry in `data/price_overrides.yaml`. `provider` is a known route only so the normaliser's token semantics apply. The numbers give the private pairs every verdict. It is both the generic adapter's contract-test fixture and the end-to-end enterprise demo. It is core scope, never cut.
 
 ## 4. Data contract
 
@@ -221,7 +221,7 @@ One golden test per row.
 - one golden test per verdict
 - bootstrap deterministic under a fixed seed
 - the shared adapter contract suite, over both adapters
-- the synthetic private eval end to end, with its negotiated-price override
+- the synthetic private eval end to end, with its synthetic price overrides
 - snapshot determinism: two runs give byte-identical output
 - cost cross-check: one hand-worked task per provider against the official list-price page, within tolerance
 
@@ -233,7 +233,7 @@ One golden test per row.
 |---|---|
 | Contract | `EvalRecord`, config value object, mapping table, overrides schema, shared adapter contract suite |
 | Fetch + Epoch adapter + normaliser | allowlisted fetch to the fixture, reader on the fixture, per-route normaliser, passes the contract suite |
-| Private adapter | generic JSONL/CSV adapter, `examples/private_eval.jsonl`, negotiated-price override, passes the suite |
+| Private adapter | generic JSONL/CSV adapter, `examples/private_eval.jsonl`, synthetic price overrides, passes the suite |
 | Validate | token identity, quarantine, unscored and duplicate handling |
 | Price | Decimal pricing, overrides, unpriced flag, enterprise discount, region premium |
 | Aggregate + CLI | per-config metrics, report, `mise run pipeline` |

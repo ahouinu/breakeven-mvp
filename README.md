@@ -2,7 +2,7 @@
 
 Joins task-level eval results with first-party list prices to answer one question: **is the dearer model configuration worth it?**
 
-Work in progress. The spec is [docs/PRD.md](docs/PRD.md).
+The spec is [docs/PRD.md](docs/PRD.md).
 
 ## What it measures
 
@@ -66,7 +66,7 @@ mise run pipeline -- --format rich      # Rich tables
 - **`snapshot.json`**: precomputed metrics and verdicts for every configuration and ordered pair. Deterministic (`Decimal` money, stable sorts, seeded bootstrap, no wall-clock time): two runs on the same inputs produce byte-identical output.
 - **GitHub Pages**: a static page that renders `snapshot.json` directly (Pareto scatter of cost per task against pass rate with CI whiskers, summary table, verdict callout, and attribution).
 
-Live snapshot: <!-- Pages URL -->
+Live snapshot: https://ahouinu.github.io/breakeven-mvp/ (rebuilt by CI from the committed inputs on every push to `main`; build it locally with `mise run site`).
 
 ## Limitations
 

@@ -34,7 +34,7 @@ run = [
 
 [tasks.fetch]
 description = "Rebuild the Epoch fixture from Epoch's logs (network; maintainers only)"
-run = "uv run python -m cost_pipeline.ingest.fetch"
+run = "uv run --group fetch python -m cost_pipeline.ingest.fetch"
 
 [tasks.pipeline]
 description = "Run the pipeline (pass args after --)"

@@ -4,6 +4,15 @@ Decisions, dead ends and caught AI mistakes, newest first. Work tracking lives e
 
 ## 2026-12-06
 
+### Decision: an async fetch over httpx2
+
+- **httpx2 lives in a `fetch` dependency group**, which `dev` includes so the tests and type check see it. The core dependencies stay offline-only, and `mise run fetch` runs with `--group fetch`.
+- **The bytes are fetched first, then parsed in memory.** `zipfile` is synchronous, so the fetch reads the log's tail with a suffix range, then lets `zipfile` parse an in-memory sparse file. When `zipfile` asks for bytes that are not there yet (the central directory), the read raises a signal carrying the exact range, which is fetched before parsing again. Each needed member then costs two ranges: its 30-byte local header, then its name, extra field and data. No zip records are parsed by hand except the two length fields in the local header.
+- **Fewer bytes per run.** The old blocking reader read through a 1 MB buffer; the new one reads only the ranges it needs, about 0.8 to 0.9 MB per run instead of 1.1 MB. `fetched_bytes` in `source.json` changed for that reason; the fixture did not.
+- **Retries are hand-rolled.** The loop is about 25 lines and needs a fake sleep in tests, so a library would add a dependency without making it shorter. The policy: 5 attempts, full-jitter exponential backoff from 0.5 s, each wait capped at 30 s. Connect, read and protocol errors, timeouts, 429 and 5xx are retried, and `Retry-After` replaces the backoff (up to the same 30 s cap). Any other 4xx fails at once with the run ID and URL. Jitter uses its own seeded `Random` and only changes how long a retry waits, never which bytes arrive.
+- **One concurrency cap.** One `AsyncClient` (10 s to connect, 60 s otherwise) has as many connections as `--concurrency` allows (default 4), and a semaphore of the same size wraps every request. Runs are fetched together, and results are collected in `RUN_IDS` order, so the output does not depend on which run finishes first. A test checks the fixture rows are the same at concurrency 1, 3 and 8.
+- **Checked against the network.** A full re-fetch took 5 s, and `swe_bench_verified.jsonl` came out byte-identical to the committed one.
+
 ### Decision: validate, aggregate and the CLI report
 
 - **Duplicates are checked again across inputs.** Each adapter only sees its own file, so validate runs `reject_duplicates` over the chained stream too. Every rejection and every unscored record lands in `quarantine.jsonl` in input order, with sorted keys and no timestamps. An unscored entry keeps its record, so its tokens can be priced as spend that bought no result.

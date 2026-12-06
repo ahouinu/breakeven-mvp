@@ -124,7 +124,6 @@ The page is live at https://ahouinu.github.io/breakeven-mvp/. It is published fr
 - The newest anonymously readable Epoch runs are from mid-2026. Newer frontier runs are not publicly accessible.
 - Epoch's CC BY grant does not name the log files. The fixture relies on Epoch publishing the log URLs in its CC BY data and keeps numeric telemetry only. If Epoch objects, we remove `data/` and the public view falls back to Epoch's published pass rates.
 - Verdicts cover marginal variable cost only. They do not model fixed infrastructure, hosting, maintenance or silent failures.
-- Deploying to GitHub Pages via GitHub Actions fails for this repository, most likely because it uses the SHA-256 object format, so the page is served from the `gh-pages` branch.
 - On an 80-column terminal, `--format rich` drops the verdict column. Use `--format plain` or a wider terminal.
 - The `run` command reads inputs from files, not stdin.
 

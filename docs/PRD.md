@@ -15,7 +15,7 @@ Headline outputs per comparison:
 
 - cost per task and cost per successful task
 - cost per extra successful task, the rate-free headline
-- break-even staff hours at three fixed hourly bands
+- break-even time: the staff time each extra success must save, at one assumed hourly rate
 - a verdict from a paired bootstrap over the shared tasks
 
 Delivered as a Python CLI, a `snapshot.json`, and a static GitHub Pages view that only renders the snapshot.
@@ -185,9 +185,9 @@ Per ordered pair (candidate vs baseline):
 - Δpass with a paired bootstrap 95% CI: `random.Random(seed)`, 10,000 resamples over the shared tasks.
 - Δcost.
 - Cost per extra success = Δcost ÷ Δpass. The rate-free headline.
-- Break-even staff hours = cost per extra success ÷ rate, at $60/h (Ops), $100/h (Eng), $150/h (Specialist).
+- Break-even time = cost per extra success ÷ hourly rate: the staff time each extra success must save to pay for itself. Shown only when the gain is real (CI lower bound > 0), in minutes under an hour.
 
-Staff hours are the only framing of human fallback: no hourly-rate input, no dollar value on a failure. Fixed infrastructure, hosting, observability and maintenance costs are excluded.
+The hourly rate is one assumption, defined in one place: engineering time at $100/h, which `run --hourly-rate` and `browse --hourly-rate` can replace. Every output states it once, in its header or caveats ("Break-even time assumes engineering time at $100/h (an assumption, not a valuation)"), and `snapshot.json` records the rate used. The product shows one role and one rate: it does not value people's work, list roles or rank them by pay. Staff time is the only framing of human fallback: no dollar value on a failure. Fixed infrastructure, hosting, observability and maintenance costs are excluded.
 
 Verdict rules, checked in order; the first match wins:
 
@@ -195,8 +195,8 @@ Verdict rules, checked in order; the first match wins:
 |---|---|---|---|
 | 1 | Dominates | ≤ 0 | lower bound > 0 |
 | 2 | Dominated | ≥ 0 | lower bound ≤ 0 (includes noise-level gains) |
-| 3 | Trade-off, judged against the 3 bands | > 0 | lower bound > 0 |
-| 3 | Trade-off, judged against the 3 bands | < 0 | upper bound < 0 |
+| 3 | Trade-off, judged by break-even time | > 0 | lower bound > 0 |
+| 3 | Trade-off, judged by cost saved against pass rate lost | < 0 | upper bound < 0 |
 | 4 | Inconclusive | < 0 | crosses 0 |
 
 One golden test per row.
@@ -238,7 +238,7 @@ One golden test per row.
 | Price | Decimal pricing, overrides, unpriced flag, enterprise discount, region premium |
 | Aggregate + CLI | per-config metrics, report, `mise run pipeline` |
 | Checkpoint | both adapters → CLI report end to end, tests green |
-| Compare | paired bootstrap, cost per extra success, bands, verdicts, golden tests |
+| Compare | paired bootstrap, cost per extra success, break-even time, verdicts, golden tests |
 | Snapshot + page | `snapshot.json` with input hash, determinism test, static page, Pages deploy |
 | Buffer | edge-case tests, README, ATTRIBUTION, agent log |
 
@@ -249,7 +249,7 @@ Cut order if behind: page polish (fall back to table and callout), then the CSV 
 - A second public adapter or data source.
 - Reading per-sample log members, transcripts or anything outside the allowlist.
 - FastAPI or any HTTP server.
-- An hourly-rate input, JS financial maths, JS/Python parity tests.
+- Several roles or rates, a rate input on the page, JS financial maths, JS/Python parity tests. (The CLI's single `--hourly-rate` override was added after scope lock; see §7.)
 - numpy or scipy.
 - Exact-cent reconciliation, modelling tiered prices per request, or time-of-day pricing.
 - Pricing at historical run-date prices.

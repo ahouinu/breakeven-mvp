@@ -4,6 +4,16 @@ Decisions, dead ends and caught AI mistakes, newest first. Work tracking lives e
 
 ## 2026-12-06
 
+### Decision: one assumed hourly rate instead of three role bands
+
+Break-even time had been shown at three hourly rates, each tied to a role. Listing roles side by side with rates reads as a statement about what different people's time is worth, which the product does not set out to make. The figure only needs a scale to turn dollars into time.
+
+- One constant in `analysis/compare.py`: engineering time at $100/h (`RATE_ROLE`, `DEFAULT_HOURLY_RATE`). `run` and `browse` take `--hourly-rate` to replace it.
+- Each pair has one break-even time, under the existing display rules (real gain only, minutes under an hour).
+- Every output states the assumption once, in its header: "Break-even time assumes engineering time at $100/h (an assumption, not a valuation)." Column headers carry no rate.
+- `snapshot.json` records the rate used under `hourly_rate` and drops `bands`; its schema version is now 2.
+- The PRD had ruled out a rate input. A single CLI override keeps the figure honest when a reader's own assumption differs; the page still takes no input.
+
 ### Decision: snapshot.json and the static page
 
 - **The page does no maths.** Python writes display strings into `snapshot.json` next to the exact values: percentages, rounded dollars, CI text, break-even as minutes under an hour. The scatter's y values are already percentages. The JS only places strings and points.

@@ -11,11 +11,11 @@ Every pair of configurations is compared on the intersection of tasks both ran (
 For each candidate compared against a baseline, the pipeline reports:
 
 - **Cost per extra success**: extra cost per task divided by extra pass rate — what you pay for each additional solved task, independent of labour rates.
-- **Break-even staff hours**: cost per extra success expressed as the human fallback time an extra win must save to pay for itself, shown at $60/h (Ops), $100/h (Eng), and $150/h (Specialist).
+- **Break-even time**: cost per extra success divided by one assumed hourly rate — the staff time each extra success must save to pay for itself. The rate is engineering time at $100/h by default, an assumption rather than a valuation; `--hourly-rate` on `run` and `browse` replaces it, and each output states the rate it used once.
 - **Verdict**, checked in order:
   - **Dominates**: cheaper or the same cost, with a reliable gain in pass rate (CI above zero).
   - **Dominated**: the same cost or dearer, with no reliable gain in pass rate (CI lower bound at or below zero, including noise-level gains).
-  - **Trade-off**: dearer with a reliable gain, or cheaper with a reliable drop — judged against the three staff-hour bands.
+  - **Trade-off**: dearer with a reliable gain, or cheaper with a reliable drop — weigh it with cost per extra success and break-even time.
   - **Inconclusive**: cheaper, but the pass-rate CI crosses zero.
 
 ## Data and pricing
@@ -56,6 +56,7 @@ With no arguments, it runs the committed Epoch fixture plus the synthetic privat
 ```bash
 mise run pipeline | cat                 # plain text
 mise run pipeline -- --format rich      # Rich tables
+mise run pipeline -- --hourly-rate 80   # another assumed rate for break-even time
 ```
 
 `breakeven-mvp browse` (same input options) opens a small terminal UI: select a config row to make it the baseline and see its pairs; `q` quits.

@@ -10,9 +10,9 @@ One steering session held the plan, reviewed every branch and merged only on the
 
 ### Dead end: Pages deploy through GitHub Actions
 
-The `pages` job built and uploaded the site, then GitHub failed the deployment twice with only "Deployment failed, try again later". The API gave no more than `deployment_failed`, and the Pages settings were correct. The likely cause is the repository's SHA-256 object format: the deploy sends the 64-character commit id as its build version. Not confirmed.
+The `pages` job built and uploaded the site, then GitHub failed the deployment twice with only "Deployment failed, try again later". The API gave no more detail, and the Pages settings were correct. The cause was not investigated further.
 
-- **Chosen:** Pages in branch mode, from an orphan `gh-pages` branch that holds only the built site (`index.html`, `snapshot.json`, `ATTRIBUTION.md`, `.nojekyll`). It built first time, so Pages itself works with SHA-256; only the Actions deploy route fails.
+- **Chosen:** Pages in branch mode, from an orphan `gh-pages` branch that holds only the built site (`index.html`, `snapshot.json`, `ATTRIBUTION.md`, `.nojekyll`). It built first time.
 - **Cost:** updating the page is a manual rebuild and push. Acceptable, since the project is timeboxed and not expected to change.
 
 ### Caught: pre-commit cannot delete a branch in a SHA-256 repository

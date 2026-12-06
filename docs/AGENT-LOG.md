@@ -4,6 +4,17 @@ Decisions, dead ends and caught AI mistakes, newest first. Work tracking lives e
 
 ## 2026-12-06
 
+### Decision: snapshot.json and the static page
+
+- **The page does no maths.** Python writes display strings into `snapshot.json` next to the exact values: percentages, rounded dollars, CI text, break-even as minutes under an hour. The scatter's y values are already percentages. The JS only places strings and points.
+- **Two display rules live in the snapshot.** Cost per extra success shows only when the pair's CI lower bound is above 0. Break-even time is derived from it, so it hides under the same rule. Under an hour it reads in whole minutes, and below a minute as `<1 min`.
+- **Exact values survive.** `Decimal` is a string, a `Fraction` is `{"exact", "float"}`. Pydantic's `model_dump` turns a `Fraction` into a bare string first, so the snapshot reads model fields directly.
+- **The input hash covers content, not paths.** It is one sha256 over each input file's sha256 and the catalogue commit. Paths are recorded repo-relative but left out of the hash, so the same bytes in another folder give the same hash.
+- **Headline pair:** in SWE-bench Verified, the best pass rate against the default baseline (the cheapest config). On the fixture that is Opus 4.7 against DeepSeek V4 Pro, a trade-off.
+- **No error bars on the scatter.** Only pairs carry a bootstrap CI; per-config CIs were never computed, and the page says so.
+- **The deployed snapshot is built in CI, not committed.** The Pages job runs `mise run site`, so the published numbers always come from the committed inputs. `site/snapshot.json` and its copied `ATTRIBUTION.md` are gitignored.
+- **Chart.js 4.6.1 is vendored.** 4.6.2 was under two weeks old, so the previous release was taken from the npm tarball, its integrity checked against the registry and its hashes recorded in `site/vendor/README.md`.
+
 ### Decision: plain, rich and a browse TUI
 
 - **Plain stays the contract.** `run --format plain` is the report agents, pipes and the determinism tests read. `rich` renders the same `PipelineResult` as Rich tables and computes nothing. `auto`, the default, picks rich only when stdout is a TTY and none of `NO_COLOR`, `TERM=dumb` or `CI` is set. Status lines go to stderr, so stdout holds only the report.

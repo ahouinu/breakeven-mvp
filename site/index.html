@@ -3,10 +3,80 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>cost-pipeline</title>
+  <title>cost-pipeline snapshot</title>
+  <meta name="description" content="Is the dearer model configuration worth it? Eval pass rates joined with list prices.">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>cost-pipeline</h1>
-  <p>Is the dearer model configuration worth it? The snapshot view is not built yet.</p>
+  <header>
+    <h1>Is the dearer model configuration worth it?</h1>
+    <p class="lede">SWE-bench Verified results from Epoch AI, priced at first-party list prices, plus a synthetic private eval. Every number on this page was computed by the pipeline; the page only displays <a href="snapshot.json">snapshot.json</a>.</p>
+  </header>
+
+  <main>
+    <noscript><p class="notice">This page reads <a href="snapshot.json">snapshot.json</a> with JavaScript. Without it, open that file directly.</p></noscript>
+    <p id="status" class="notice" role="status">Loading snapshot…</p>
+
+    <section id="verdict" aria-labelledby="verdict-title" hidden>
+      <h2 id="verdict-title">Headline verdict</h2>
+      <div class="callout">
+        <p class="verdict-label" id="verdict-label"></p>
+        <p id="verdict-summary"></p>
+      </div>
+    </section>
+
+    <section id="summary" aria-labelledby="summary-title" hidden>
+      <h2 id="summary-title">Summary</h2>
+      <h3>Configurations</h3>
+      <div class="scroll">
+        <table id="configs">
+          <caption>Every configuration. Cost per success is cost per task divided by pass rate.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Configuration</th>
+              <th scope="col" class="num">Tasks</th>
+              <th scope="col" class="num">Pass rate</th>
+              <th scope="col" class="num">Cost per task</th>
+              <th scope="col" class="num">Cost per success</th>
+              <th scope="col">Price source</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <h3>Against the baseline</h3>
+      <p class="note">Deltas are candidate minus baseline over shared tasks. Cost per extra success and break-even time appear only when the pass-rate gain is real: the 95% CI's lower bound is above 0. Break-even is the staff time an extra success must save to pay for itself.</p>
+      <div id="pairs"></div>
+    </section>
+
+    <section id="chart-section" aria-labelledby="chart-title" hidden>
+      <h2 id="chart-title">Cost against pass rate</h2>
+      <p class="note" id="chart-note"></p>
+      <div class="chart-box">
+        <canvas id="pareto" role="img" aria-label="Scatter of cost per task against pass rate for each priced configuration. The configurations table above holds the same numbers."></canvas>
+      </div>
+    </section>
+
+    <section id="provenance" aria-labelledby="provenance-title" hidden>
+      <h2 id="provenance-title">Inputs</h2>
+      <p>Input hash <code id="input-hash"></code>, price catalogue commit <code id="catalogue-commit"></code>, bootstrap seed <code id="seed"></code> with <span id="resamples"></span> resamples per pair.</p>
+      <h3>Caveats</h3>
+      <ul id="caveats"></ul>
+    </section>
+  </main>
+
+  <footer>
+    <h2>Data attribution</h2>
+    <ul>
+      <li>Eval results: <a href="https://epoch.ai/benchmarks/use-this-data">Epoch AI Benchmarking Hub</a>, licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The snapshot is derived from it and carries the same licence.</li>
+      <li>Task IDs: <a href="https://github.com/swe-bench/SWE-bench">SWE-bench Verified</a>, MIT licence. No task content is included.</li>
+      <li>List prices: <a href="https://github.com/pydantic/genai-prices">pydantic/genai-prices</a>, MIT licence.</li>
+      <li>Chart drawn with <a href="https://www.chartjs.org">Chart.js</a> 4.6.1 (MIT), served from this site.</li>
+    </ul>
+    <p>Full details: <a href="ATTRIBUTION.md">ATTRIBUTION.md</a>, a copy of <code>data/ATTRIBUTION.md</code> from the repository.</p>
+  </footer>
+
+  <script src="vendor/chart-4.6.1.umd.min.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>

@@ -115,6 +115,15 @@ def run(
     out.mkdir(parents=True, exist_ok=True)
     write_quarantine(result.quarantine, out / "quarantine.jsonl")
     _status(f"Wrote {out / 'quarantine.jsonl'}")
+    from cost_pipeline.pricing.catalogue import DEFAULT_CATALOGUE
+    from cost_pipeline.snapshot import SnapshotInputs, write_snapshot
+
+    write_snapshot(
+        result,
+        SnapshotInputs(EPOCH_FIXTURE, private, ROOT / DEFAULT_CATALOGUE, overrides),
+        out / "snapshot.json",
+    )
+    _status(f"Wrote {out / 'snapshot.json'}")
 
     if resolve_format(fmt, isatty=sys.stdout.isatty(), env=os.environ) is Format.RICH:
         from cost_pipeline.rich_report import print_report
@@ -146,3 +155,18 @@ def version() -> None:
     from importlib.metadata import version as pkg_version
 
     typer.echo(pkg_version("cost-pipeline"))
+
+
+@app.command(
+    context_settings={"allow_extra_args": True, "ignore_unknown_options": True},
+    add_help_option=False,
+)
+def fetch(ctx: typer.Context) -> None:
+    """Rebuild the Epoch fixture from Epoch's logs (network; maintainers only)."""
+    try:
+        from cost_pipeline.ingest.fetch import app as fetch_app
+    except ImportError as error:
+        raise typer.BadParameter(
+            f"{error.name} is missing: install the fetch group (uv sync --group fetch)"
+        ) from error
+    fetch_app(ctx.args, prog_name="cost-pipeline fetch")

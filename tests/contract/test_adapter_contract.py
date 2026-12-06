@@ -5,10 +5,10 @@ from pathlib import Path
 import pytest
 
 from cost_pipeline.contract import EvalRecord, Rejected, RejectReason
-from tests.contract import reference
+from tests.contract import epoch, reference
 from tests.contract.harness import Case, Harness
 
-HARNESSES = [reference.HARNESS]
+HARNESSES = [reference.HARNESS, epoch.HARNESS]
 
 
 @pytest.fixture(params=HARNESSES, ids=lambda harness: harness.name)

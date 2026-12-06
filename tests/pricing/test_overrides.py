@@ -138,5 +138,5 @@ def test_committed_qwen_override_is_the_openrouter_reseller_price() -> None:
         "output": Decimal("4.425"),
     }
     assert entry.effective_date == date(2026, 10, 19)
-    assert entry.source.startswith("reseller list price, not first-party")
+    assert entry.source.startswith("reseller list price: OpenRouter")
     assert entry.caveat is not None and "reseller" in entry.caveat

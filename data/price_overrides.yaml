@@ -26,7 +26,7 @@ overrides:
   # on or before the pin, so the 2026-10-19 set rather than the undated original.
   - kind: price
     match: {provider: epoch, model: qwen3.7-max}
-    source: "reseller list price, not first-party: OpenRouter qwen/qwen3.7-max via genai-prices 196a8bf8"
+    source: "reseller list price: OpenRouter qwen/qwen3.7-max via genai-prices 196a8bf8"
     effective_date: 2026-10-19
     prices: {input: "1.475", cache_read: "0.295", cache_write: "1.84375", output: "4.425"}
     caveat: "Qwen 3.7 Max uses OpenRouter's reseller list price."

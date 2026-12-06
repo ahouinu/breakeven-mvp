@@ -49,6 +49,7 @@ def run(
     from cost_pipeline.pricing.catalogue import DEFAULT_CATALOGUE, load_catalogue
     from cost_pipeline.pricing.overrides import load_overrides
     from cost_pipeline.report import render
+    from cost_pipeline.snapshot import SnapshotInputs, write_snapshot
 
     items = chain(EpochAdapter().read(EPOCH_FIXTURE), PrivateAdapter().read(input))
     validated = validate(items)
@@ -65,6 +66,11 @@ def run(
         raise typer.BadParameter(str(error), param_hint="--baseline") from error
     out.mkdir(parents=True, exist_ok=True)
     write_quarantine(result.quarantine, out / "quarantine.jsonl")
+    write_snapshot(
+        result,
+        SnapshotInputs(EPOCH_FIXTURE, input, ROOT / DEFAULT_CATALOGUE, overrides),
+        out / "snapshot.json",
+    )
     typer.echo(render(result), nl=False)
 
 

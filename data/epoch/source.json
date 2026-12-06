@@ -9,7 +9,7 @@
   "runs": {
     "83hhDhcT9UUrZ2NiUbWSUU": {
       "csv_logs_url": "https://epoch-benchmarks-staging-public.s3.us-east-2.amazonaws.com/inspect_ai_logs/83hhDhcT9UUrZ2NiUbWSUU.eval",
-      "fetched_bytes": 1140650,
+      "fetched_bytes": 808784,
       "log_bytes": 44113124,
       "zip_methods": [
         93
@@ -17,7 +17,7 @@
     },
     "C85Bnci9xVzq5jmt8zNnbw": {
       "csv_logs_url": "https://epoch-benchmarks-staging-public.s3.us-east-2.amazonaws.com/inspect_ai_logs/C85Bnci9xVzq5jmt8zNnbw.eval",
-      "fetched_bytes": 1144970,
+      "fetched_bytes": 885444,
       "log_bytes": 7302489912,
       "zip_methods": [
         8
@@ -25,7 +25,7 @@
     },
     "FCCkMNVHcjLLUDeNFqTGRL": {
       "csv_logs_url": "https://epoch-benchmarks-staging-public.s3.us-east-2.amazonaws.com/inspect_ai_logs/FCCkMNVHcjLLUDeNFqTGRL.eval",
-      "fetched_bytes": 1139082,
+      "fetched_bytes": 878029,
       "log_bytes": 2197025136,
       "zip_methods": [
         8
@@ -33,7 +33,7 @@
     },
     "KEdgiMmtJKHxgGiS82agYj": {
       "csv_logs_url": "https://epoch-benchmarks-staging-public.s3.us-east-2.amazonaws.com/inspect_ai_logs/KEdgiMmtJKHxgGiS82agYj.eval",
-      "fetched_bytes": 1138403,
+      "fetched_bytes": 833317,
       "log_bytes": 399705709,
       "zip_methods": [
         8
@@ -41,7 +41,7 @@
     },
     "WUk3f44JhxtAJaSxi6gFZR": {
       "csv_logs_url": "https://epoch-benchmarks-staging-public.s3.us-east-2.amazonaws.com/inspect_ai_logs/WUk3f44JhxtAJaSxi6gFZR.eval",
-      "fetched_bytes": 1140689,
+      "fetched_bytes": 795544,
       "log_bytes": 53137664,
       "zip_methods": [
         93
@@ -49,7 +49,7 @@
     },
     "dwRzFGTghYEy4HNZajJXoc": {
       "csv_logs_url": "https://epoch-benchmarks-staging-public.s3.us-east-2.amazonaws.com/inspect_ai_logs/dwRzFGTghYEy4HNZajJXoc.eval",
-      "fetched_bytes": 1138361,
+      "fetched_bytes": 796099,
       "log_bytes": 64827352,
       "zip_methods": [
         93
@@ -57,7 +57,7 @@
     },
     "i9HTMbAxcwsrTf2w2FuJ6N": {
       "csv_logs_url": "https://epoch-benchmarks-staging-public.s3.us-east-2.amazonaws.com/inspect_ai_logs/i9HTMbAxcwsrTf2w2FuJ6N.eval",
-      "fetched_bytes": 1138340,
+      "fetched_bytes": 843138,
       "log_bytes": 1488642255,
       "zip_methods": [
         8
@@ -65,7 +65,7 @@
     },
     "nCmGWWMBip2s9AVEZNYXDX": {
       "csv_logs_url": "https://epoch-benchmarks-staging-public.s3.us-east-2.amazonaws.com/inspect_ai_logs/nCmGWWMBip2s9AVEZNYXDX.eval",
-      "fetched_bytes": 1138364,
+      "fetched_bytes": 785077,
       "log_bytes": 57273274,
       "zip_methods": [
         93

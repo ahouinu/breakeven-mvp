@@ -4,12 +4,25 @@ Joins task-level eval results with first-party list prices to answer one questio
 
 The spec is [docs/PRD.md](docs/PRD.md).
 
+## Why a separate pipeline
+
+Evals answer "how good is it?". This answers "is the extra quality worth the extra money?", and it does not need to rerun anything to do so. It sits downstream of the eval pipeline you already have: give it task-level results with token counts, and it prices them, compares every pair of configurations and computes the break-even.
+
+Keeping it out of the eval harness keeps it:
+
+- **Cheap.** No model calls and no GPUs: it reads results that already exist. Re-pricing after a price change or a new negotiated rate is a rerun of this step, not of the eval.
+- **Fast.** The full public sample (8 configs, 484 tasks, 10,000 bootstrap resamples per pair) runs in about 10 seconds on a laptop.
+- **Deterministic.** `Decimal` money, a seeded bootstrap and stable sorts: the same inputs give a byte-identical `snapshot.json`, so outputs can be diffed and committed.
+- **Independent of the harness.** Any eval that can emit one row per task and trial with a score and token counts plugs in through an adapter. Prices, overrides and the hourly-rate assumption change without touching the eval.
+
 ## Use cases
 
-- **Model upgrade.** Compare a frontier model against a cheaper one for your coding agent. On the public sample, Claude Opus 4.7 passes 5.8 points more SWE-bench Verified tasks than DeepSeek V4 Pro at $34.53 per extra success. That pays off if a failed task costs more than about 21 minutes of engineering time.
-- **Effort level.** Check whether higher reasoning effort on the same model buys a reliable gain or noise. The synthetic private eval compares `synthetic-model-c` at `medium` and `high`.
-- **Your own evals and rates.** Run your internal evals with negotiated or gateway prices in `data/price_overrides.yaml`. Check whether an enterprise discount or an in-region premium flips a verdict.
-- **Reviews and dashboards.** `snapshot.json` precomputes every config and pair deterministically for a procurement review, a model-choice decision record or a static page. `--format plain` gives agents and scripts a stable report.
+It is a CLI built to run unattended:
+
+- **Locally.** `breakeven-mvp run` after an eval run, or `breakeven-mvp browse` to pick a baseline and read the pairs.
+- **By an agent.** `--format plain` is a stable text report, and `snapshot.json` holds every number in structured form.
+- **In a Unix pipe.** The report goes to stdout and status lines to stderr, so `breakeven-mvp run --format plain | grep trade_off` works.
+- **In nightly CI.** Run it after the nightly eval batch, commit or publish `snapshot.json`, and diff it against yesterday's to see a verdict change when a model, a price or an effort level changes.
 
 ## How it works
 

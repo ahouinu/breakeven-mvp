@@ -17,11 +17,15 @@ cost-pipeline = "cost_pipeline.cli:app"
 
 [dependency-groups]
 dev = [
+  { include-group = "fetch" },
   "pre-commit>=4.5",
   "pytest>=9",
   "ruff>=0.17",
   "ty>=1.2",
   "types-pyyaml>=6.0.12.20261122",
+]
+fetch = [
+  "httpx2>=2.18",
 ]
 
 [build-system]

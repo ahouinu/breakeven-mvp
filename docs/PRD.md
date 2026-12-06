@@ -95,7 +95,7 @@ Recorded across the fixture (a comparability caveat, not a blocker): all runs us
 | `task_id` | Task identifier within the scenario |
 | `trial` | `int`, default 0. Index of a repeated run of the same task and config |
 | `scenario_id` | e.g. `swe_bench_verified` |
-| `config` | Value object: `provider`, `model`, `effort`, `harness` |
+| `config` | Value object: `provider` (as the eval data names it), `model`, `effort`, `harness`. Prices never come from `provider` (§6) |
 | `passed` | `True` / `False` / `None` (unscored) |
 | `tokens` | Canonical: `input_uncached`, `cache_read`, `cache_write`, `output`, `reasoning` |
 | `provenance` | `source`, `source_ref`, `licence` |
@@ -169,7 +169,10 @@ All four identities hold on every sample of the fixture. A route not in the tabl
 | Qwen 3.7 Max | none | none | resellers only, so unpriced unless overridden |
 
 - Policy: first-party list prices only. Anything else goes through overrides. Never resolve through a reseller.
-- `data/price_overrides.yaml` holds negotiated rates, unpriced decisions and the region premium (+10% in-region). Every entry carries `source` and `effective_date`, and prices every canonical token kind the config reports (Qwen reports cache writes). The report lists every override applied.
+- `RunConfig.provider` is the provider as the eval data names it (`epoch`, `openai`). It selects token semantics (§5); the price comes from the mapping table above, never from it.
+- `data/price_overrides.yaml` holds everything that changes a list price. Every entry carries `source` and `effective_date`; the report lists every entry applied.
+  - Base decisions per config: a `price` (negotiated rate, or a model with no first-party list) that prices every canonical token kind the config reports (Qwen reports cache writes), or a deliberate `unpriced`.
+  - Configurable adjustments, per config or, with no `match`, for every config: an enterprise `discount` (rate 0.15 pays 85%) on catalogue prices only, since a `price` override is already the rate paid; and an in-region `premium` (rate 0.10 pays 110%) on every resolved price.
 - Anthropic cache writes cost 1.25× input; the catalogue already lists them.
 - Tiered prices: GPT-5.4 charges more above 272k tokens per request, but Epoch usage is per task. Use the base tier and flag it in the report and limitations.
 
@@ -213,7 +216,7 @@ One golden test per row.
 - the normaliser for each route, with a token-identity pass and fail case, and an unknown route rejected
 - quarantine paths, including a sample with no scorer key
 - unpriced flagging
-- an override applied, and the region premium
+- an override applied, the enterprise discount and the region premium
 - one golden test per verdict
 - bootstrap deterministic under a fixed seed
 - the shared adapter contract suite, over both adapters
@@ -231,14 +234,14 @@ One golden test per row.
 | Fetch + Epoch adapter + normaliser | allowlisted fetch to the fixture, reader on the fixture, per-route normaliser, passes the contract suite |
 | Private adapter | generic JSONL/CSV adapter, `examples/private_eval.jsonl`, negotiated-price override, passes the suite |
 | Validate | token identity, quarantine, unscored and duplicate handling |
-| Price | Decimal pricing, overrides, unpriced flag, region premium |
+| Price | Decimal pricing, overrides, unpriced flag, enterprise discount, region premium |
 | Aggregate + CLI | per-config metrics, report, `mise run pipeline` |
 | Checkpoint | both adapters → CLI report end to end, tests green |
 | Compare | paired bootstrap, cost per extra success, bands, verdicts, golden tests |
 | Snapshot + page | `snapshot.json` with input hash, determinism test, static page, Pages deploy |
 | Buffer | edge-case tests, README, ATTRIBUTION, agent log |
 
-Cut order if behind: page polish (fall back to table and callout), then the CSV path of the private adapter (keep JSONL), then the region premium. The private eval and the buffer are never cut.
+Cut order if behind: page polish (fall back to table and callout), then the CSV path of the private adapter (keep JSONL), then the region premium and enterprise discount. The private eval and the buffer are never cut.
 
 ## 11. Out of scope
 

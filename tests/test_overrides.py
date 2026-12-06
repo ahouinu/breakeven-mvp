@@ -21,8 +21,8 @@ def entry(kind: str = "price", **changes: object) -> dict[str, object]:
     }
     if kind == "price":
         base["prices"] = PRICES
-    if kind == "premium":
-        base["multiplier"] = "1.10"
+    if kind in ("premium", "discount"):
+        base["rate"] = "0.10"
     return base | changes
 
 
@@ -40,18 +40,24 @@ def test_loads_each_kind_from_yaml(tmp_path: Path) -> None:
             match: {provider: epoch, model: qwen3.7-max}
             source: in-region inference
             effective_date: 2026-12-01
-            multiplier: "1.10"
+            rate: "0.10"
+          - kind: discount
+            source: enterprise agreement
+            effective_date: 2026-12-01
+            rate: "0.15"
           - kind: unpriced
             match: {provider: epoch, model: glm-5.2}
             source: no first-party price
             effective_date: 2026-12-01
         """)
     )
-    first, premium, unpriced = load_overrides(path).overrides
+    first, premium, discount, unpriced = load_overrides(path).overrides
     assert isinstance(first, PriceOverride)
     assert first.prices.input == Decimal("1.25")
     assert first.effective_date == date(2026, 12, 1)
     assert premium.kind == "premium" and premium.multiplier == Decimal("1.10")
+    assert discount.kind == "discount" and discount.multiplier == Decimal("0.85")
+    assert discount.match is None
     assert unpriced.kind == "unpriced"
 
 
@@ -94,3 +100,26 @@ def test_match_wildcards_effort_and_harness() -> None:
     assert ConfigMatch(provider="epoch", model="qwen3.7-max").matches(config)
     assert not ConfigMatch(provider="epoch", model="qwen3.7-max", effort="high").matches(config)
     assert not ConfigMatch(provider="anthropic", model="qwen3.7-max").matches(config)
+
+
+def test_a_price_and_a_discount_may_share_a_match() -> None:
+    assert len(Overrides.model_validate({"overrides": [entry(), entry("discount")]}).overrides) == 2
+
+
+@pytest.mark.parametrize("kind", ["discount", "premium"])
+def test_one_global_adjustment_per_kind(kind: str) -> None:
+    with pytest.raises(ValidationError, match=f"conflicting {kind}"):
+        Overrides.model_validate(
+            {"overrides": [entry(kind, match=None), entry(kind, match=None, rate="0.2")]}
+        )
+
+
+@pytest.mark.parametrize("rate", ["0", "1", "1.5", "-0.1"])
+def test_rate_is_a_fraction(rate: str) -> None:
+    with pytest.raises(ValidationError):
+        Overrides.model_validate({"overrides": [entry("discount", rate=rate)]})
+
+
+def test_base_decisions_need_a_match() -> None:
+    with pytest.raises(ValidationError):
+        Overrides.model_validate({"overrides": [entry(match=None)]})

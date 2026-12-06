@@ -1,7 +1,12 @@
-"""Schema for `data/price_overrides.yaml`: negotiated rates, unpriced decisions, premiums.
+"""Schema for `data/price_overrides.yaml`: everything that changes a genai-prices list price.
 
-Every entry names its `source` and `effective_date`. Money is a quoted decimal string
-in $/MTok; a bare YAML float is refused so no price passes through binary floating point.
+Base decisions replace the catalogue price for matching configs: `price` (a negotiated rate,
+or a model with no first-party list) and `unpriced`. Adjustments scale the price:
+`discount` (enterprise discount, on catalogue prices only) and `premium` (in-region
+inference, on every price). An adjustment without `match` applies to every config.
+
+Every entry names its `source` and `effective_date`. Money and rates are quoted decimal
+strings; a bare YAML float is refused so no price passes through binary floating point.
 """
 
 from datetime import date
@@ -17,11 +22,12 @@ from cost_pipeline.contract import RunConfig
 
 def _no_float(value: Any) -> Any:
     if isinstance(value, float):
-        raise ValueError("write money as a quoted string, e.g. '2.50', not a float")
+        raise ValueError("write money and rates as quoted strings, e.g. '2.50', not floats")
     return value
 
 
 Money = Annotated[Decimal, BeforeValidator(_no_float), Field(ge=0, allow_inf_nan=False)]
+Rate = Annotated[Decimal, BeforeValidator(_no_float), Field(gt=0, lt=1, allow_inf_nan=False)]
 
 
 class _Frozen(BaseModel):
@@ -55,33 +61,58 @@ class ConfigMatch(_Frozen):
 
 
 class _Entry(_Frozen):
-    match: ConfigMatch
     source: str = Field(min_length=1, description="Contract, quote or page the entry rests on.")
     effective_date: date
 
 
-class PriceOverride(_Entry):
+class _BaseDecision(_Entry):
+    match: ConfigMatch
+
+
+class _Adjustment(_Entry):
+    match: ConfigMatch | None = Field(default=None, description="Omitted: every config.")
+    rate: Rate
+
+
+class PriceOverride(_BaseDecision):
     """Replaces the catalogue price, e.g. a negotiated rate or a model with no first-party list."""
 
     kind: Literal["price"]
     prices: TokenPrices
 
 
-class UnpricedOverride(_Entry):
+class UnpricedOverride(_BaseDecision):
     """Records a deliberate decision to leave a config unpriced."""
 
     kind: Literal["unpriced"]
 
 
-class PremiumOverride(_Entry):
-    """Multiplies the resolved price, e.g. 1.10 for in-region inference."""
+class DiscountOverride(_Adjustment):
+    """Enterprise discount off the catalogue list price: rate 0.15 pays 85%.
+
+    Not applied to a `price` override, which is already the rate actually paid.
+    """
+
+    kind: Literal["discount"]
+
+    @property
+    def multiplier(self) -> Decimal:
+        return 1 - self.rate
+
+
+class PremiumOverride(_Adjustment):
+    """In-region inference premium on the resolved price: rate 0.10 pays 110%."""
 
     kind: Literal["premium"]
-    multiplier: Annotated[Decimal, BeforeValidator(_no_float), Field(gt=0, allow_inf_nan=False)]
+
+    @property
+    def multiplier(self) -> Decimal:
+        return 1 + self.rate
 
 
 type Override = Annotated[
-    PriceOverride | UnpricedOverride | PremiumOverride, Field(discriminator="kind")
+    PriceOverride | UnpricedOverride | DiscountOverride | PremiumOverride,
+    Field(discriminator="kind"),
 ]
 
 
@@ -91,9 +122,9 @@ class Overrides(_Frozen):
     @model_validator(mode="after")
     def _one_entry_per_kind_and_match(self) -> Overrides:
         # price and unpriced are both "the base price decision", so they share a slot.
-        seen: set[tuple[str, ConfigMatch]] = set()
+        seen: set[tuple[str, ConfigMatch | None]] = set()
         for entry in self.overrides:
-            slot = ("premium" if entry.kind == "premium" else "base", entry.match)
+            slot = ("base" if entry.kind in ("price", "unpriced") else entry.kind, entry.match)
             if slot in seen:
                 raise ValueError(f"conflicting {slot[0]} entries for {entry.match}")
             seen.add(slot)

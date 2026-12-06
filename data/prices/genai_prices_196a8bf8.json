@@ -1,0 +1,209 @@
+{
+  "source": {
+    "repository": "https://github.com/pydantic/genai-prices",
+    "licence": "MIT",
+    "commit": "196a8bf8",
+    "commit_date": "2026-12-04",
+    "path": "prices/new_data/v2/data_slim.json",
+    "sha256": "22bcdd83fe053edbe5362f1e01a11b8c8c82753211d1f0a532e4a59e0b7540c7",
+    "trimmed": "only the entries in breakeven_mvp.pricing.mapping.MODEL_MAP; each model keeps its id and prices, verbatim"
+  },
+  "providers": [
+    {
+      "id": "anthropic",
+      "models": [
+        {
+          "id": "claude-opus-4-7",
+          "prices": {
+            "input_mtok": 5,
+            "cache_write_mtok": 6.25,
+            "cache_read_mtok": 0.5,
+            "output_mtok": 25,
+            "cache_write_1h_mtok": 10,
+            "web_searches_kcount": 10
+          }
+        },
+        {
+          "id": "claude-sonnet-4-6",
+          "prices": [
+            {
+              "prices": {
+                "input_mtok": {
+                  "base": 3,
+                  "tiers": [
+                    {
+                      "start": 200000,
+                      "price": 6
+                    }
+                  ]
+                },
+                "cache_write_mtok": {
+                  "base": 3.75,
+                  "tiers": [
+                    {
+                      "start": 200000,
+                      "price": 7.5
+                    }
+                  ]
+                },
+                "cache_read_mtok": {
+                  "base": 0.3,
+                  "tiers": [
+                    {
+                      "start": 200000,
+                      "price": 0.6
+                    }
+                  ]
+                },
+                "output_mtok": {
+                  "base": 15,
+                  "tiers": [
+                    {
+                      "start": 200000,
+                      "price": 22.5
+                    }
+                  ]
+                },
+                "cache_write_1h_mtok": {
+                  "base": 6,
+                  "tiers": [
+                    {
+                      "start": 200000,
+                      "price": 12
+                    }
+                  ]
+                },
+                "web_searches_kcount": 10
+              }
+            },
+            {
+              "constraint": {
+                "start_date": "2026-03-13"
+              },
+              "prices": {
+                "input_mtok": 3,
+                "cache_write_mtok": 3.75,
+                "cache_read_mtok": 0.3,
+                "output_mtok": 15,
+                "cache_write_1h_mtok": 6,
+                "web_searches_kcount": 10
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deepseek",
+      "models": [
+        {
+          "id": "deepseek-v4-pro",
+          "prices": [
+            {
+              "prices": {
+                "input_mtok": 0.435,
+                "cache_read_mtok": 0.003625,
+                "output_mtok": 0.87
+              }
+            },
+            {
+              "constraint": {
+                "start_date": "2026-08-17"
+              },
+              "prices": {
+                "input_mtok": 0.66,
+                "cache_read_mtok": 0.022,
+                "output_mtok": 1.98
+              }
+            },
+            {
+              "constraint": {
+                "start_time": "01:00:00Z",
+                "end_time": "04:00:00Z"
+              },
+              "prices": {
+                "input_mtok": 1.32,
+                "cache_read_mtok": 0.044,
+                "output_mtok": 3.96
+              }
+            },
+            {
+              "constraint": {
+                "start_time": "06:00:00Z",
+                "end_time": "10:00:00Z"
+              },
+              "prices": {
+                "input_mtok": 1.32,
+                "cache_read_mtok": 0.044,
+                "output_mtok": 3.96
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "google",
+      "models": [
+        {
+          "id": "gemini-3.5-flash",
+          "prices": {
+            "input_mtok": 1.5,
+            "cache_read_mtok": 0.15,
+            "output_mtok": 9,
+            "web_searches_kcount": 14
+          }
+        }
+      ]
+    },
+    {
+      "id": "openai",
+      "models": [
+        {
+          "id": "gpt-5",
+          "prices": {
+            "input_mtok": 1.25,
+            "cache_read_mtok": 0.125,
+            "output_mtok": 10,
+            "web_searches_kcount": 10,
+            "storage_searches_kcount": 2.5
+          }
+        },
+        {
+          "id": "gpt-5.4",
+          "prices": {
+            "input_mtok": {
+              "base": 2.5,
+              "tiers": [
+                {
+                  "start": 272000,
+                  "price": 5
+                }
+              ]
+            },
+            "cache_read_mtok": {
+              "base": 0.25,
+              "tiers": [
+                {
+                  "start": 272000,
+                  "price": 0.5
+                }
+              ]
+            },
+            "output_mtok": {
+              "base": 15,
+              "tiers": [
+                {
+                  "start": 272000,
+                  "price": 22.5
+                }
+              ]
+            },
+            "web_searches_kcount": 10,
+            "storage_searches_kcount": 2.5
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+[project]
+name = "breakeven-mvp"
+version = "0.1.0"
+description = "Joins task-level eval results with first-party list prices: is the dearer configuration worth it?"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.14"
+dependencies = [
+  "pydantic>=2.12",
+  "pyyaml>=6.0",
+  "rich>=15",
+  "textual>=8.2",
+  "typer>=0.20",
+]
+
+[project.scripts]
+breakeven-mvp = "breakeven_mvp.cli:app"
+
+[dependency-groups]
+dev = [
+  { include-group = "fetch" },
+  "pre-commit>=4.5",
+  "pytest>=9",
+  "ruff>=0.17",
+  "ty>=1.2",
+  "types-pyyaml>=6.0.12.20261122",
+]
+fetch = [
+  "httpx2>=2.18",
+]
+
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config"]

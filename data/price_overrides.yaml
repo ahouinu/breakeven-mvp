@@ -1,0 +1,21 @@
+# Everything that changes a genai-prices list price (docs/PRD.md §6).
+# Money and rates are quoted strings, in USD per million tokens.
+
+overrides:
+  # SYNTHETIC. One made-up price per pseudo model in examples/private_eval.jsonl, served
+  # through the fictional synthetic-gateway. Not real models, contracts or quotes.
+  - kind: price
+    match: {provider: anthropic, model: synthetic-model-a, harness: synthetic-gateway}
+    source: "synthetic: made-up gateway price for synthetic-model-a (private-eval demo)"
+    effective_date: 2026-12-01
+    prices: {input: "0.80", cache_read: "0.08", cache_write: "1.00", output: "4.00"}
+  - kind: price
+    match: {provider: anthropic, model: synthetic-model-b, harness: synthetic-gateway}
+    source: "synthetic: made-up gateway price for synthetic-model-b (private-eval demo)"
+    effective_date: 2026-12-01
+    prices: {input: "2.00", cache_read: "0.20", cache_write: "2.50", output: "10.00"}
+  - kind: price
+    match: {provider: anthropic, model: synthetic-model-c, harness: synthetic-gateway}
+    source: "synthetic: made-up gateway price for synthetic-model-c (private-eval demo)"
+    effective_date: 2026-12-01
+    prices: {input: "4.00", cache_read: "0.40", cache_write: "5.00", output: "20.00"}

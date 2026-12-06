@@ -1,0 +1,9 @@
+.claude
+.internal
+.venv
+__pycache__
+.DS_Store
+TASK.md
+out
+site/snapshot.json
+site/ATTRIBUTION.md

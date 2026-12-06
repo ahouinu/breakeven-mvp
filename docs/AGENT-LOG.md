@@ -4,6 +4,14 @@ Decisions, dead ends and caught AI mistakes, newest first. Work tracking lives e
 
 ## 2026-12-06
 
+### Decision: contract shapes
+
+- `RunConfig.provider` is the route that served the run (`epoch`, `openai`), because token semantics follow the route. The price lookup goes through the model mapping table, never through the route.
+- One canonical identity covers every route: `billed_total = input_uncached + cache_read + cache_write + output`. Each route-specific identity in the PRD reduces to it after normalising. Adapters reject a row whose reported total differs.
+- Unscored rows become records with `passed = None`. Quarantining them is the validate stage's job, not the adapter's.
+- Overrides come in three kinds: `price`, `unpriced` and `premium`. A price entry must state all four token kinds, so a missing cache-write price fails at load time. Money must be a quoted string: a bare YAML float is refused before it can reach `Decimal`.
+- The shared adapter suite runs over a small reference adapter used only in tests, so the suite is proven before the real adapters exist. Removing duplicate rejection from the reference adapter turns the suite red.
+
 ### Decision: split the work tracker from the agent log
 
 `TASK.md` started as both work tracker and public trail. A tracker churns and would bury the trail, so `TASK.md` became an internal, untracked tracker and the trail moved here. The SWE-bench MIT licence now links its source.

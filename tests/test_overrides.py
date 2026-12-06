@@ -1,0 +1,96 @@
+from datetime import date
+from decimal import Decimal
+from pathlib import Path
+from textwrap import dedent
+
+import pytest
+from pydantic import ValidationError
+
+from cost_pipeline.contract import RunConfig
+from cost_pipeline.overrides import ConfigMatch, Overrides, PriceOverride, load_overrides
+
+PRICES = {"input": "1.25", "cache_read": "0.25", "cache_write": "0", "output": "5"}
+
+
+def entry(kind: str = "price", **changes: object) -> dict[str, object]:
+    base: dict[str, object] = {
+        "kind": kind,
+        "match": {"provider": "epoch", "model": "qwen3.7-max"},
+        "source": "vendor quote",
+        "effective_date": "2026-12-01",
+    }
+    if kind == "price":
+        base["prices"] = PRICES
+    if kind == "premium":
+        base["multiplier"] = "1.10"
+    return base | changes
+
+
+def test_loads_each_kind_from_yaml(tmp_path: Path) -> None:
+    path = tmp_path / "overrides.yaml"
+    path.write_text(
+        dedent("""\
+        overrides:
+          - kind: price
+            match: {provider: epoch, model: qwen3.7-max}
+            source: vendor quote
+            effective_date: 2026-12-01
+            prices: {input: "1.25", cache_read: "0.25", cache_write: "0", output: "5"}
+          - kind: premium
+            match: {provider: epoch, model: qwen3.7-max}
+            source: in-region inference
+            effective_date: 2026-12-01
+            multiplier: "1.10"
+          - kind: unpriced
+            match: {provider: epoch, model: glm-5.2}
+            source: no first-party price
+            effective_date: 2026-12-01
+        """)
+    )
+    first, premium, unpriced = load_overrides(path).overrides
+    assert isinstance(first, PriceOverride)
+    assert first.prices.input == Decimal("1.25")
+    assert first.effective_date == date(2026, 12, 1)
+    assert premium.kind == "premium" and premium.multiplier == Decimal("1.10")
+    assert unpriced.kind == "unpriced"
+
+
+def test_empty_file_means_no_overrides(tmp_path: Path) -> None:
+    path = tmp_path / "overrides.yaml"
+    path.write_text("")
+    assert load_overrides(path) == Overrides()
+
+
+def test_float_money_is_refused() -> None:
+    with pytest.raises(ValidationError, match="quoted string"):
+        Overrides.model_validate({"overrides": [entry(prices=PRICES | {"output": 5.0})]})
+
+
+def test_every_token_kind_must_be_priced() -> None:
+    missing = {k: v for k, v in PRICES.items() if k != "cache_write"}
+    with pytest.raises(ValidationError, match="cache_write"):
+        Overrides.model_validate({"overrides": [entry(prices=missing)]})
+
+
+@pytest.mark.parametrize("field", ["source", "effective_date"])
+def test_source_and_date_are_required(field: str) -> None:
+    bad = entry()
+    del bad[field]
+    with pytest.raises(ValidationError):
+        Overrides.model_validate({"overrides": [bad]})
+
+
+def test_conflicting_base_decisions_are_refused() -> None:
+    with pytest.raises(ValidationError, match="conflicting base"):
+        Overrides.model_validate({"overrides": [entry(), entry("unpriced")]})
+
+
+def test_a_price_and_a_premium_may_share_a_match() -> None:
+    assert len(Overrides.model_validate({"overrides": [entry(), entry("premium")]}).overrides) == 2
+
+
+def test_match_wildcards_effort_and_harness() -> None:
+    config = RunConfig(provider="epoch", model="qwen3.7-max", effort="max", harness="h")
+    assert ConfigMatch(provider="epoch", model="qwen3.7-max").matches(config)
+    assert not ConfigMatch(provider="epoch", model="qwen3.7-max", effort="high").matches(config)
+    assert not ConfigMatch(provider="anthropic", model="qwen3.7-max").matches(config)

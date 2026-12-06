@@ -30,9 +30,9 @@ Delivered as a Python CLI, a `snapshot.json`, and a static GitHub Pages view tha
 | Storage | Plain JSON / JSONL files. No database |
 | Quality | `ruff check`, `ruff format --check`, `ty`, `pytest` |
 | Hooks | pre-commit runs the same checks |
-| CI | GitHub Actions with public actions (`jdx/mise-action`, `actions/upload-pages-artifact`, `actions/deploy-pages`) |
+| CI | GitHub Actions with public actions (`jdx/mise-action`) |
 
-`mise run verify` is the single gate. It runs identically locally and in CI. CI builds the snapshot only after verify passes. Pages deploys only from a manual run on `main`, so publishing stays a deliberate step.
+`mise run verify` is the single gate. It runs identically locally and in CI. The page is published from a `gh-pages` branch.
 
 Excluded dependencies: numpy, scipy. Statistics use the stdlib.
 

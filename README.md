@@ -97,7 +97,7 @@ mise run pipeline -- --format rich      # Rich tables
 mise run pipeline -- --hourly-rate 80   # another assumed rate for break-even time
 ```
 
-`breakeven-mvp browse` takes the same input options and opens a terminal UI. Select a config row to make it the baseline and see its pairs. Press `q` to quit.
+`mise run browse` (fallback: `uv run breakeven-mvp browse`) takes the same input options after `--` and opens a terminal UI. Select a config row to make it the baseline and see its pairs. Press `q` to quit.
 
 ## Outputs
 
@@ -105,7 +105,7 @@ mise run pipeline -- --hourly-rate 80   # another assumed rate for break-even ti
 - **`snapshot.json`**: precomputed metrics and verdicts for every configuration and ordered pair. Outputs are deterministic (`Decimal` money, stable sorts, seeded bootstrap, no wall-clock time). Two runs on the same inputs produce byte-identical output.
 - **GitHub Pages**: a static page that renders `snapshot.json` directly. It shows a Pareto scatter of cost per task against pass rate with CI whiskers, a summary table, a verdict callout and attribution.
 
-The page is not published yet. Build and preview it locally with `mise run site`. GitHub Actions deploys it to GitHub Pages only when you run the workflow by hand on `main`.
+The page is not published yet. Build and preview it locally with `mise run preview`, then open http://localhost:8000 (`mise run site` only rebuilds the data). GitHub Actions deploys it to GitHub Pages only when you run the workflow by hand on `main`.
 
 ## Limitations
 

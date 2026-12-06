@@ -1,28 +1,28 @@
 # breakeven-mvp
 
-Joins task-level eval results with public list prices to answer one question: **is the dearer model configuration worth it?**
+breakeven-mvp joins task-level eval results with public list prices. It answers one question: **is the dearer model configuration worth it?**
 
 The spec is [docs/PRD.md](docs/PRD.md).
 
 ## Why a separate pipeline
 
-Evals answer "how good is it?". This answers "is the extra quality worth the extra money?", and it does not need to rerun anything to do so. It sits downstream of the eval pipeline you already have: give it task-level results with token counts, and it prices them, compares every pair of configurations and computes the break-even.
+Evals answer "how good is it?" This pipeline answers "is the extra quality worth the extra money?" It sits downstream of your existing eval pipeline. Give it task-level results with token counts. It prices them, compares every pair of configurations and computes the break-even.
 
-Keeping it out of the eval harness keeps it:
+Keeping it outside the eval harness makes it:
 
-- **Cheap.** No model calls and no GPUs: it reads results that already exist. Re-pricing after a price change or a new negotiated rate is a rerun of this step, not of the eval.
+- **Cheap.** It reads existing results and needs no model calls or GPUs. After a price change or a new negotiated rate, you rerun this step, not the eval.
 - **Fast.** The full public sample (8 configs, 484 tasks, 10,000 bootstrap resamples per pair) runs in about 10 seconds on a laptop.
-- **Deterministic.** `Decimal` money, a seeded bootstrap and stable sorts: the same inputs give a byte-identical `snapshot.json`, so outputs can be diffed and committed.
-- **Independent of the harness.** Any eval that can emit one row per task and trial with a score and token counts plugs in through an adapter. Prices, overrides and the hourly-rate assumption change without touching the eval.
+- **Deterministic.** It uses `Decimal` money, a seeded bootstrap and stable sorts. The same inputs produce a byte-identical `snapshot.json`.
+- **Independent of the harness.** Any eval that emits one row per task and trial, with a score and token counts, plugs in through an adapter. You can change prices, overrides and the hourly-rate assumption without touching the eval.
 
 ## Use cases
 
-It is a CLI built to run unattended:
+The CLI runs unattended:
 
-- **Locally.** `breakeven-mvp run` after an eval run, or `breakeven-mvp browse` to pick a baseline and read the pairs.
-- **By an agent.** `--format plain` is a stable text report, and `snapshot.json` holds every number in structured form.
-- **In a Unix pipe.** The report goes to stdout and status lines to stderr, so `breakeven-mvp run --format plain | grep trade_off` works.
-- **In nightly CI.** Run it after the nightly eval batch, commit or publish `snapshot.json`, and diff it against yesterday's to see a verdict change when a model, a price or an effort level changes.
+- **Locally.** Use `breakeven-mvp run` after an eval. Use `breakeven-mvp browse` to pick a baseline and read the pairs.
+- **By an agent.** `--format plain` produces a stable text report. `snapshot.json` holds every number in structured form.
+- **In a Unix pipe.** The report goes to stdout and status lines go to stderr. That supports pipes such as `breakeven-mvp run --format plain | grep trade_off`.
+- **In a nightly batch job.** Run it after the nightly eval batch, for example in GitHub Actions, then commit or publish `snapshot.json`. Diff it against yesterday's to spot a new verdict when a model, price or effort level changes.
 
 ## How it works
 
@@ -40,11 +40,11 @@ flowchart LR
     snapshot --> page["Static page"]
 ```
 
-Adapters only translate source rows into `EvalRecord`, the single data contract. Pricing, validation and statistics happen after it, so a new eval source needs only a new adapter.
+Adapters only translate source rows into `EvalRecord`, the single data contract. Validation, pricing and statistics run after that. Adding a new eval source needs only a new adapter.
 
 ## What it measures
 
-The pipeline compares every pair of configurations on the intersection of tasks both ran (a paired comparison). It uses a paired bootstrap 95% confidence interval for the pass-rate difference.
+The pipeline compares every pair of configurations on the intersection of tasks both ran (a paired comparison). It uses a paired bootstrap 95% confidence interval (CI) for the pass-rate difference.
 
 For each candidate against a baseline, it reports:
 
@@ -89,7 +89,7 @@ mise run pipeline -- --input <evals.jsonl|csv> --overrides <yaml> --out <dir> --
 
 With no arguments, it runs the committed Epoch fixture and the synthetic private eval.
 
-`--format` picks the report style. `auto` (the default) prints Rich tables on a terminal, and plain text when stdout is piped or `NO_COLOR`, `TERM=dumb` or `CI` is set. `plain` gives a stable format for agents and scripts. `rich` forces tables. Status lines go to stderr.
+`--format` picks the report style. `auto` (the default) prints Rich tables on a terminal, and plain text when stdout is piped or `NO_COLOR`, `TERM=dumb` or the `CI` environment variable is set. `plain` gives a stable format for agents and scripts. `rich` forces tables. Status lines go to stderr.
 
 ```bash
 mise run pipeline | cat                 # plain text
@@ -105,7 +105,7 @@ mise run pipeline -- --hourly-rate 80   # another assumed rate for break-even ti
 - **`snapshot.json`**: precomputed metrics and verdicts for every configuration and ordered pair. Outputs are deterministic (`Decimal` money, stable sorts, seeded bootstrap, no wall-clock time). Two runs on the same inputs produce byte-identical output.
 - **GitHub Pages**: a static page that renders `snapshot.json` directly. It shows a Pareto scatter of cost per task against pass rate with CI whiskers, a summary table, a verdict callout and attribution.
 
-The page is not published yet. Build and preview it locally with `mise run site`. CI deploys it to GitHub Pages only when you run the workflow by hand on `main`.
+The page is not published yet. Build and preview it locally with `mise run site`. GitHub Actions deploys it to GitHub Pages only when you run the workflow by hand on `main`.
 
 ## Limitations
 
@@ -126,15 +126,15 @@ src/breakeven_mvp/
   ingest/            Epoch fetch and adapter, private adapter, per-provider token normaliser
   pricing/           genai-prices catalogue, model mapping, overrides, price resolution
   analysis/          validate, aggregate, compare (paired bootstrap and verdicts)
-  cli.py             typer CLI: run, browse, fetch, version
-  report.py          plain report; rich_report.py and tui.py for humans
-  snapshot.py        deterministic snapshot.json
+  cli.py             Typer CLI: run, browse, fetch, version
+  report.py          plain report; rich_report.py (Rich tables) and tui.py (TUI)
+  snapshot.py        writes deterministic snapshot.json
 data/                Epoch fixture, pinned price catalogue, price overrides, attribution
 examples/            synthetic private eval
-site/                static page that renders snapshot.json
+site/                static page rendering snapshot.json
 tests/               mirrors src/, plus an adapter contract suite
-docs/                PRD (spec) and AGENT-LOG (decisions and AI mistakes caught)
-mise.toml            every task; mise run verify is the gate CI runs
+docs/                PRD (spec) and AGENT-LOG (decisions and caught AI mistakes)
+mise.toml            all tasks; mise run verify is the gate GitHub Actions runs
 ```
 
 ## Licence

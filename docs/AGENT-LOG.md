@@ -4,6 +4,18 @@ Decisions, dead ends and caught AI mistakes, newest first. Work tracking lives e
 
 ## 2026-12-06
 
+### Decision: prices and comparison
+
+- **The standard rate is not the latest entry.** DeepSeek's catalogue list mixes dated price sets with time-of-day peak sets, so taking the last entry would have chosen the 2× peak rate. The loader keeps dated sets only, takes the latest in force at the pin and refuses unknown constraint kinds.
+- **No floats in money.** The catalogue is parsed with `Decimal` for every number. Δpass stays an exact `Fraction`, so cost per extra success is exact: through a float, a Δpass of 1/3 gave $2.999… instead of $3. Only the bootstrap means are floats, summed with `math.fsum` in a fixed order.
+- **Override specificity is a score.** A config-level match scores 1, plus 1 each for naming effort or harness; a global match scores 0. A tie raises an error rather than one entry winning silently.
+- **Break-even hours are undefined when the candidate is cheaper.** Cost per extra success is then negative and kept as a saving, but a negative number of staff hours means nothing.
+- **Pair seeds are pinned.** Each pair's seed comes from SHA-256 over the base seed and both labels, and a test hard-codes one value. A test that only compared two calls in one process could not catch a derivation that changes between runs.
+
+### Caught: a gate piped into `tail`
+
+`mise run verify | tail` returns `tail`'s exit code, so a failing verify did not stop the commit chained after it. Nothing broken landed, because the failing file was not staged. Chains that gate on verify now use `set -o pipefail`.
+
 ### Decision: the private eval format
 
 - One flat row per trial, the same columns in JSONL and CSV: task, trial, scenario, provider, model, effort, harness, `passed`, and the provider's own token counts (`input`, `output`, `cache_read`, `cache_write`, `reasoning`, `total`). Flat columns keep CSV a plain mirror of JSONL rather than a second format.
